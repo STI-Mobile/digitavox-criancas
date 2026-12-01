@@ -16,10 +16,10 @@ import 'package:digitavox_criancas/src/presentation/design_system/course_theme/c
 import 'package:digitavox_criancas/src/presentation/design_system/tokens/accessibility_tokens.dart';
 import 'package:digitavox_criancas/src/presentation/keyboard_navigation.dart';
 import 'package:digitavox_criancas/src/presentation/scene_screen.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../support/journey_fixture.dart';
 import '../support/recording_audio_guidance.dart';
@@ -322,8 +322,10 @@ void main() {
       await tester.pumpAndSettle();
       await tester.sendKeyEvent(LogicalKeyboardKey.space, character: ' ');
       await tester.pumpAndSettle();
-      expect(_focusedLabel(), 'Retomar prática');
-      await tester.sendKeyEvent(LogicalKeyboardKey.space, character: ' ');
+      expect(find.text('Pratica Pausada'), findsOneWidget);
+      expect(find.text('Retomar'), findsOneWidget);
+      expect(find.text('Retomar prática'), findsNothing);
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
       await tester.pumpAndSettle();
       expect(
         FocusManager.instance.primaryFocus?.debugLabel,
@@ -465,8 +467,9 @@ void main() {
       await tester.sendKeyEvent(LogicalKeyboardKey.space, character: ' ');
       await tester.pumpAndSettle();
       expect(audio.playedCues.whereType<ClickCue>().length, clicksBefore);
-      expect(_focusedLabel(), 'Retomar prática');
-      await tester.sendKeyEvent(LogicalKeyboardKey.space, character: ' ');
+      expect(find.text('Pratica Pausada'), findsOneWidget);
+      expect(find.text('Retomar prática'), findsNothing);
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
       await tester.pumpAndSettle();
       expect(
         FocusManager.instance.primaryFocus?.debugLabel,

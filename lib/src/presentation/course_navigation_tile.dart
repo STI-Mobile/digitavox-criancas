@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'design_system/course_theme/course_theme.dart';
 import 'keyboard_navigation.dart';

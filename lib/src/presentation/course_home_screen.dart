@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:digitavox_criancas/src/presentation/design_system/app_theme/dvx_app_theme.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../application/course_audio_orchestrator.dart';
 import '../application/course_catalog_view_model.dart';
@@ -73,7 +73,6 @@ final class _CourseHomeScreenState extends State<CourseHomeScreen>
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state != AppLifecycleState.resumed) {
-      _engine?.pausePractice();
       unawaited(_engine?.stopNarration());
     }
   }
