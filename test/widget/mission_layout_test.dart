@@ -15,10 +15,10 @@ import 'package:digitavox_criancas/src/presentation/design_system/components/dvx
 import 'package:digitavox_criancas/src/presentation/design_system/course_theme/course_theme.dart';
 import 'package:digitavox_criancas/src/presentation/keyboard_navigation.dart';
 import 'package:digitavox_criancas/src/presentation/scene_screen.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../support/journey_fixture.dart';
 import '../support/recording_audio_guidance.dart';
@@ -111,7 +111,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('pauses without accepting input and restores the typing focus', (
+  testWidgets('manual pause opens the pause dialog and resumes typing', (
     tester,
   ) async {
     await pumpJourney(tester);
@@ -122,7 +122,9 @@ void main() {
     await tester.sendKeyEvent(LogicalKeyboardKey.enter);
     await tester.pumpAndSettle();
     expect(engine.session!.isPaused, isTrue);
-    expect(_focusedLabel(), 'Retomar prática');
+    expect(find.text('Pratica Pausada'), findsOneWidget);
+    expect(find.text('Retomar'), findsOneWidget);
+    expect(find.text('Retomar prática'), findsNothing);
     await tester.sendKeyEvent(LogicalKeyboardKey.keyF, character: 'f');
     await tester.pump();
     expect(engine.session!.typedInput, isEmpty);
@@ -140,6 +142,65 @@ void main() {
     await tester.sendKeyEvent(LogicalKeyboardKey.f1);
     await tester.pumpAndSettle();
     expect(engine.session!.isPaused, isFalse);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('shows a pause dialog after an app interruption', (tester) async {
+    await pumpJourney(tester);
+    await startMission(tester);
+
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    await tester.pump();
+    expect(engine.session!.isPaused, isTrue);
+
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await tester.pumpAndSettle();
+    expect(find.text('Pratica Pausada'), findsOneWidget);
+    expect(find.text('Retomar'), findsOneWidget);
+    expect(find.byType(Dialog), findsOneWidget);
+    final title = tester.widget<Text>(find.text('Pratica Pausada'));
+    expect(title.textAlign, TextAlign.center);
+    expect(
+      title.style,
+      Theme.of(tester.element(find.text('Pratica Pausada')))
+          .textTheme
+          .titleLarge,
+    );
+    final resumeButton = tester.widget<TextButton>(
+      find.widgetWithText(TextButton, 'Retomar'),
+    );
+    expect(
+      resumeButton.style?.backgroundColor?.resolve({}),
+      DvxAppTheme.resolve(AppThemePreference.standard).colorScheme.tertiary,
+    );
+    final dialogShape = RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(32),
+      side: BorderSide(
+        color: Theme.of(tester.element(find.byType(Dialog)))
+            .colorScheme
+            .tertiary,
+        width: 3,
+      ),
+    );
+    final dialogSurface = find.byWidgetPredicate(
+      (widget) => widget is Material && widget.shape == dialogShape,
+    );
+    expect(dialogSurface, findsOneWidget);
+    final dialogRect = tester.getRect(dialogSurface);
+    final buttonRect = tester.getRect(
+      find.widgetWithText(TextButton, 'Retomar'),
+    );
+    expect(buttonRect.center.dy, closeTo(dialogRect.bottom, 0.5));
+    expect(buttonRect.top, lessThan(dialogRect.bottom));
+    expect(buttonRect.bottom, greaterThan(dialogRect.bottom));
+
+    await tester.tap(find.text('Retomar'));
+    await tester.pumpAndSettle();
+    expect(engine.session!.isPaused, isFalse);
+    expect(
+      FocusManager.instance.primaryFocus?.debugLabel,
+      'entrada do exercício',
+    );
     expect(tester.takeException(), isNull);
   });
 

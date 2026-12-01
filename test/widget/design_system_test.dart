@@ -2,8 +2,8 @@ import 'package:digitavox_criancas/src/domain/progress/student_progress.dart';
 import 'package:digitavox_criancas/src/presentation/design_system/app_theme/dvx_app_theme.dart';
 import 'package:digitavox_criancas/src/presentation/design_system/components/dvx_game_components.dart';
 import 'package:digitavox_criancas/src/presentation/design_system/course_theme/course_theme.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 void main() {
   test('keeps text and control colors at WCAG AA contrast', () {
@@ -212,6 +212,54 @@ void main() {
     final nextOpacity = tester.widget<FadeTransition>(underline).opacity.value;
 
     expect(nextOpacity, isNot(initialOpacity));
+  });
+
+  testWidgets('pausing freezes and resuming restarts the active underline', (
+    tester,
+  ) async {
+    const courseTheme = NeutralCourseTheme();
+    tester.platformDispatcher.accessibilityFeaturesTestValue =
+        const FakeAccessibilityFeatures();
+    addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+
+    Widget prompt({required bool isPaused}) => MaterialApp(
+      theme: DvxAppTheme.resolve(AppThemePreference.standard),
+      home: DvxGameScaffold(
+        courseTheme: courseTheme.resolve(AppThemePreference.standard),
+        title: 'Teste',
+        body: DvxKeyPrompt(
+          value: 'ASDFG',
+          nextCharacter: 'a',
+          inputIndex: 0,
+          isPaused: isPaused,
+        ),
+      ),
+    );
+
+    await tester.pumpWidget(prompt(isPaused: false));
+    await tester.pump(const Duration(milliseconds: 100));
+    final underline = find.byKey(
+      const ValueKey<String>('active-key-underline'),
+    );
+    await tester.pumpWidget(prompt(isPaused: true));
+    await tester.pump();
+    final pausedOpacity = tester
+        .widget<FadeTransition>(underline)
+        .opacity
+        .value;
+    expect(pausedOpacity, 1);
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(
+      tester.widget<FadeTransition>(underline).opacity.value,
+      pausedOpacity,
+    );
+
+    await tester.pumpWidget(prompt(isPaused: false));
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(
+      tester.widget<FadeTransition>(underline).opacity.value,
+      isNot(pausedOpacity),
+    );
   });
 
   testWidgets('removes decorative stars in High Contrast', (tester) async {
