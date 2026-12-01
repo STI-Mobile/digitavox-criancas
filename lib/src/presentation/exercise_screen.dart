@@ -1,7 +1,7 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../application/course_journey_engine.dart';
 import '../application/exercise_session_view_model.dart';
@@ -20,17 +20,20 @@ final class ExerciseScreen extends StatefulWidget {
   State<ExerciseScreen> createState() => _ExerciseScreenState();
 }
 
-final class _ExerciseScreenState extends State<ExerciseScreen> {
+final class _ExerciseScreenState extends State<ExerciseScreen>
+    with WidgetsBindingObserver {
   static const _inputInterpreter = PhysicalKeyboardInputInterpreter();
 
   late final ExerciseSessionViewModel _viewModel;
   late final FocusNode _keyboardFocusNode;
-  final _resumeFocusNode = FocusNode(debugLabel: 'retomar prática');
   final _guidanceKey = GlobalKey(debugLabel: 'apoio do exercício');
+  var _wasInterrupted = false;
+  var _showingPauseDialog = false;
 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _viewModel = widget.engine.session!;
     _keyboardFocusNode = FocusNode(debugLabel: 'entrada do exercício');
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -42,9 +45,103 @@ final class _ExerciseScreenState extends State<ExerciseScreen> {
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _keyboardFocusNode.dispose();
-    _resumeFocusNode.dispose();
     super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state != AppLifecycleState.resumed) {
+      if (_viewModel.status == ExerciseSessionStatus.completed) return;
+      _wasInterrupted = true;
+      widget.engine.pausePractice();
+      unawaited(widget.engine.stopNarration());
+      return;
+    }
+
+    if (!_wasInterrupted) return;
+    _wasInterrupted = false;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted ||
+          !_viewModel.isPaused ||
+          _viewModel.status == ExerciseSessionStatus.completed ||
+          _showingPauseDialog) {
+        return;
+      }
+      unawaited(_showPauseDialog());
+    });
+  }
+
+  Future<void> _showPauseDialog() async {
+    if (_showingPauseDialog || !_viewModel.isPaused) return;
+    _showingPauseDialog = true;
+    try {
+      await showDialog<void>(
+        context: context,
+        barrierDismissible: false,
+        builder: (dialogContext) => PopScope(
+          canPop: false,
+          child: Dialog(
+            backgroundColor: Colors.transparent,
+            elevation: 0,
+            shadowColor: Colors.transparent,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Material(
+                  color: Theme.of(dialogContext).colorScheme.surface,
+                  elevation: 6,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(32),
+                    side: BorderSide(
+                      color: Theme.of(dialogContext).colorScheme.tertiary,
+                      width: 3,
+                    ),
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.all(48),
+                    child: Text(
+                      'Pratica Pausada',
+                      style: Theme.of(dialogContext).textTheme.titleLarge,
+                      textScaler: TextScaler.linear(1.45),
+                      textAlign: TextAlign.center,
+                    ),
+                  ),
+                ),
+                FractionalTranslation(
+                  translation: const Offset(0, -0.5),
+                  child: Center(
+                    child: TextButton(
+                      autofocus: true,
+                      style: TextButton.styleFrom(
+                        backgroundColor: Theme.of(dialogContext)
+                            .colorScheme
+                            .tertiary,
+                        foregroundColor: Theme.of(dialogContext)
+                            .colorScheme
+                            .onTertiary,
+                      ),
+                      onPressed: () {
+                        widget.engine.resumePractice();
+                        Navigator.of(dialogContext).pop();
+                        WidgetsBinding.instance.addPostFrameCallback((_) {
+                          if (mounted) _keyboardFocusNode.requestFocus();
+                        });
+                      },
+                      child: const Text('Retomar'),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    } finally {
+      _showingPauseDialog = false;
+    }
   }
 
   KeyEventResult _handleKeyEvent(FocusNode node, KeyEvent event) {
@@ -95,7 +192,8 @@ final class _ExerciseScreenState extends State<ExerciseScreen> {
     }
     if (shortcut == ExerciseShortcut.help && !_viewModel.helpVisible) {
       if (_viewModel.isPaused) {
-        _resumeFocusNode.requestFocus();
+        unawaited(_showPauseDialog());
+        return;
       } else {
         _keyboardFocusNode.requestFocus();
       }
@@ -112,12 +210,7 @@ final class _ExerciseScreenState extends State<ExerciseScreen> {
 
   void _pausePractice() {
     widget.engine.pausePractice();
-    _resumeFocusNode.requestFocus();
-  }
-
-  void _resumePractice() {
-    widget.engine.resumePractice();
-    _keyboardFocusNode.requestFocus();
+    unawaited(_showPauseDialog());
   }
 
   Map<String, String> get _shortcutActions =>
@@ -279,10 +372,14 @@ final class _ExerciseScreenState extends State<ExerciseScreen> {
                 SizedBox(height: spacing.sm),
                 Text(_viewModel.exercise.prompt, textAlign: TextAlign.center),
                 SizedBox(height: spacing.md),
-                DvxKeyPrompt(
-                  value: expected,
-                  nextCharacter: _viewModel.expectedCharacter,
-                  inputIndex: _viewModel.inputIndex,
+                TickerMode(
+                  enabled: !_viewModel.isPaused,
+                  child: DvxKeyPrompt(
+                    value: expected,
+                    nextCharacter: _viewModel.expectedCharacter,
+                    inputIndex: _viewModel.inputIndex,
+                    isPaused: _viewModel.isPaused,
+                  ),
                 ),
                 SizedBox(height: spacing.md),
                 if (_viewModel.totalRepetitions > 1)
@@ -297,17 +394,7 @@ final class _ExerciseScreenState extends State<ExerciseScreen> {
                   spacing: spacing.sm,
                   runSpacing: spacing.sm,
                   children: [
-                    if (_viewModel.isPaused && !_viewModel.helpVisible)
-                      KeyboardNavigationLabel(
-                        label: 'Retomar prática',
-                        child: FilledButton.icon(
-                          focusNode: _resumeFocusNode,
-                          onPressed: _resumePractice,
-                          icon: const Icon(Icons.play_arrow),
-                          label: const Text('Retomar prática'),
-                        ),
-                      )
-                    else if (!_viewModel.helpVisible)
+                    if (!_viewModel.isPaused && !_viewModel.helpVisible)
                       KeyboardNavigationLabel(
                         label: 'Pausar prática',
                         child: OutlinedButton.icon(
