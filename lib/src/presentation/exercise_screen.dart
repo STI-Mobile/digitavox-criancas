@@ -23,12 +23,87 @@ final class ExerciseScreen extends StatefulWidget {
 final class _ExerciseScreenState extends State<ExerciseScreen>
     with WidgetsBindingObserver {
   static const _inputInterpreter = PhysicalKeyboardInputInterpreter();
+  static const _pauseInstruction =
+      'Prática pausada. Pressione esc ou F1 para retomar, navegue utilizando as setas ou tab';
+  static const _shortcutDescriptions = <String, String>{
+    'help': 'ouvir ajuda',
+    'nextKey': 'próxima letra e dedo',
+    'spellRemaining': 'soletrar o restante',
+    'remaining': 'informar o restante',
+    'repeatExercise': 'repetir o exercício',
+    'lessonPresentation': 'apresentação da missão',
+    'lessonInstruction': 'instrução da missão',
+    'currentTime': 'hora atual',
+    'statistics': 'tempo e percentual de acertos',
+    'accuracy': 'percentual de acertos',
+    'repetition': 'repetição atual',
+  };
 
   late final ExerciseSessionViewModel _viewModel;
   late final FocusNode _keyboardFocusNode;
+  late final FocusNode _pauseHelpFocusNode;
+  late final FocusNode _pauseResumeFocusNode;
+  late final List<FocusNode> _pauseShortcutFocusNodes;
   final _guidanceKey = GlobalKey(debugLabel: 'apoio do exercício');
   var _wasInterrupted = false;
   var _showingPauseDialog = false;
+  var _pauseHelpExpanded = false;
+
+  List<({String key, String description, String? action})>
+  get _pauseHelpShortcuts => [
+    (
+      key: 'Seta para baixo',
+      description: 'próxima letra e dedo',
+      action: 'nextKey',
+    ),
+    (
+      key: 'Seta para cima',
+      description: 'repetir o exercício',
+      action: 'repeatExercise',
+    ),
+    (
+      key: 'Seta para direita',
+      description: 'informar o restante',
+      action: 'remaining',
+    ),
+    (
+      key: 'Seta para esquerda',
+      description: 'repetição atual',
+      action: 'repetition',
+    ),
+    for (final entry in _shortcutActions.entries)
+      (
+        key: entry.key,
+        description: entry.key == 'F1'
+            ? 'retomar a prática'
+            : _shortcutDescriptions[entry.value] ?? entry.value,
+        action: entry.key == 'F1' ? 'resume' : entry.value,
+      ),
+    (key: 'Tab', description: 'acessar os controles', action: null),
+    (key: 'Shift + Tab', description: 'controle anterior', action: null),
+    (
+      key: 'Setas nos controles',
+      description: 'navegar entre os controles',
+      action: null,
+    ),
+    (
+      key: 'Enter ou espaço',
+      description: 'acionar o controle selecionado',
+      action: null,
+    ),
+    (key: 'Escape', description: 'retomar a prática', action: 'resume'),
+  ];
+
+  List<({FocusNode node, String label})> get _pauseDialogFocusOrder => [
+    if (_pauseHelpExpanded)
+      for (final (index, shortcut) in _pauseHelpShortcuts.indexed)
+        (
+          node: _pauseShortcutFocusNodes[index],
+          label: '${shortcut.key}: ${shortcut.description}',
+        ),
+    if (!_pauseHelpExpanded) (node: _pauseHelpFocusNode, label: 'Abrir Ajuda'),
+    (node: _pauseResumeFocusNode, label: 'Retomar a prática'),
+  ];
 
   @override
   void initState() {
@@ -36,6 +111,12 @@ final class _ExerciseScreenState extends State<ExerciseScreen>
     WidgetsBinding.instance.addObserver(this);
     _viewModel = widget.engine.session!;
     _keyboardFocusNode = FocusNode(debugLabel: 'entrada do exercício');
+    _pauseHelpFocusNode = FocusNode(debugLabel: 'abrir ajuda');
+    _pauseResumeFocusNode = FocusNode(debugLabel: 'retomar prática');
+    _pauseShortcutFocusNodes = [
+      for (final shortcut in _pauseHelpShortcuts)
+        FocusNode(debugLabel: 'atalho ${shortcut.key}'),
+    ];
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       _keyboardFocusNode.requestFocus();
@@ -47,6 +128,11 @@ final class _ExerciseScreenState extends State<ExerciseScreen>
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     _keyboardFocusNode.dispose();
+    _pauseHelpFocusNode.dispose();
+    _pauseResumeFocusNode.dispose();
+    for (final focusNode in _pauseShortcutFocusNodes) {
+      focusNode.dispose();
+    }
     super.dispose();
   }
 
@@ -73,75 +159,289 @@ final class _ExerciseScreenState extends State<ExerciseScreen>
     });
   }
 
-  Future<void> _showPauseDialog() async {
+  Future<void> _showPauseDialog({bool openHelp = false}) async {
     if (_showingPauseDialog || !_viewModel.isPaused) return;
     _showingPauseDialog = true;
+    _pauseHelpExpanded = openHelp;
     try {
-      await showDialog<void>(
+      final dialog = showDialog<void>(
         context: context,
-        barrierDismissible: false,
-        builder: (dialogContext) => PopScope(
-          canPop: false,
-          child: Dialog(
-            backgroundColor: Colors.transparent,
-            elevation: 0,
-            shadowColor: Colors.transparent,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Material(
-                  color: Theme.of(dialogContext).colorScheme.surface,
-                  elevation: 6,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(32),
-                    side: BorderSide(
-                      color: Theme.of(dialogContext).colorScheme.tertiary,
-                      width: 3,
-                    ),
-                  ),
-                  child: Padding(
-                    padding: const EdgeInsets.all(48),
-                    child: Text(
-                      'Pratica Pausada',
-                      style: Theme.of(dialogContext).textTheme.titleLarge,
-                      textScaler: TextScaler.linear(1.45),
-                      textAlign: TextAlign.center,
-                    ),
-                  ),
-                ),
-                FractionalTranslation(
-                  translation: const Offset(0, -0.5),
-                  child: Center(
-                    child: TextButton(
-                      autofocus: true,
-                      style: TextButton.styleFrom(
-                        backgroundColor: Theme.of(dialogContext)
-                            .colorScheme
-                            .tertiary,
-                        foregroundColor: Theme.of(dialogContext)
-                            .colorScheme
-                            .onTertiary,
+        builder: (dialogContext) => Semantics(
+          container: true,
+          explicitChildNodes: true,
+          liveRegion: true,
+          label: _pauseInstruction,
+          child: Focus(
+            onKeyEvent: _handlePauseDialogKey,
+            child: Dialog(
+              backgroundColor: Colors.transparent,
+              elevation: 0,
+              shadowColor: Colors.transparent,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Material(
+                    color: Theme.of(dialogContext).colorScheme.surface,
+                    elevation: 6,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(32),
+                      side: BorderSide(
+                        color: Theme.of(dialogContext).colorScheme.tertiary,
+                        width: 3,
                       ),
-                      onPressed: () {
-                        widget.engine.resumePractice();
-                        Navigator.of(dialogContext).pop();
-                        WidgetsBinding.instance.addPostFrameCallback((_) {
-                          if (mounted) _keyboardFocusNode.requestFocus();
-                        });
-                      },
-                      child: const Text('Retomar'),
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsets.all(32),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            'Prática pausada',
+                            style: Theme.of(dialogContext).textTheme.titleLarge,
+                            textScaler: TextScaler.linear(1.45),
+                            textAlign: TextAlign.center,
+                          ),
+                          const SizedBox(height: 16),
+                          Text(_pauseInstruction, textAlign: TextAlign.center),
+                          const SizedBox(height: 16),
+                          StatefulBuilder(
+                            builder: (context, setDialogState) => Column(
+                              children: [
+                                if (!_pauseHelpExpanded)
+                                  KeyboardNavigationLabel(
+                                    label: 'Abrir Ajuda',
+                                    child: TextButton.icon(
+                                      focusNode: _pauseHelpFocusNode,
+                                      style: TextButton.styleFrom(
+                                        padding: EdgeInsets.all(
+                                          dialogContext.courseTheme.spacing.md,
+                                        ),
+                                        shape: RoundedRectangleBorder(
+                                          borderRadius: BorderRadius.circular(
+                                            dialogContext.courseTheme.radius.md,
+                                          ),
+                                        ),
+                                      ),
+                                      onPressed: () {
+                                        setDialogState(
+                                          () => _pauseHelpExpanded = true,
+                                        );
+                                        WidgetsBinding.instance
+                                            .addPostFrameCallback((_) {
+                                              if (mounted &&
+                                                  _showingPauseDialog) {
+                                                unawaited(
+                                                  _focusPauseDialogControl(
+                                                    _pauseDialogFocusOrder
+                                                        .first,
+                                                  ),
+                                                );
+                                              }
+                                            });
+                                      },
+                                      label: const Text('Abrir Ajuda'),
+                                    ),
+                                  ),
+                                if (_pauseHelpExpanded)
+                                  ConstrainedBox(
+                                    constraints: BoxConstraints(
+                                      maxHeight:
+                                          MediaQuery.sizeOf(dialogContext)
+                                              .height *
+                                          0.3,
+                                    ),
+                                    child: SingleChildScrollView(
+                                      child: Column(
+                                        children: [
+                                          for (final (index, shortcut)
+                                              in _pauseHelpShortcuts.indexed)
+                                            _pauseHelpButton(
+                                              dialogContext,
+                                              shortcut,
+                                              _pauseShortcutFocusNodes[index],
+                                            ),
+                                        ],
+                                      ),
+                                    ),
+                                  ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
-                ),
-              ],
+                  FractionalTranslation(
+                    translation: const Offset(0, -0.5),
+                    child: Center(
+                      child: KeyboardNavigationLabel(
+                        label: 'Retomar a prática',
+                        child: TextButton(
+                          focusNode: _pauseResumeFocusNode,
+                          autofocus: true,
+                          style: TextButton.styleFrom(
+                            backgroundColor: Theme.of(dialogContext)
+                                .colorScheme
+                                .tertiary,
+                            foregroundColor: Theme.of(dialogContext)
+                                .colorScheme
+                                .onTertiary,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(
+                                dialogContext.courseTheme.radius.md,
+                              ),
+                            ),
+                          ),
+                          onPressed: _resumePractice,
+                          child: const Text('Retomar'),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
         ),
       );
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && _showingPauseDialog) {
+          unawaited(widget.engine.courseAudio.speakText(_pauseInstruction));
+        }
+      });
+      await dialog;
     } finally {
       _showingPauseDialog = false;
+      _pauseHelpExpanded = false;
     }
+  }
+
+  Widget _pauseHelpButton(
+    BuildContext context,
+    ({String key, String description, String? action}) shortcut,
+    FocusNode focusNode,
+  ) {
+    final arrowIcon = switch (shortcut.key) {
+      'Seta para baixo' => Icons.arrow_downward,
+      'Seta para cima' => Icons.arrow_upward,
+      'Seta para direita' => Icons.arrow_forward,
+      'Seta para esquerda' => Icons.arrow_back,
+      _ => null,
+    };
+
+    return KeyboardNavigationLabel(
+      label: '${shortcut.key}: ${shortcut.description}',
+      child: TextButton(
+        focusNode: focusNode,
+        style: TextButton.styleFrom(
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(context.courseTheme.radius.md),
+          ),
+        ),
+        onPressed: () => unawaited(_activatePauseHelpShortcut(shortcut)),
+        child: Wrap(
+          alignment: WrapAlignment.center,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          spacing: 8,
+          children: [
+            if (arrowIcon != null) Icon(arrowIcon, semanticLabel: shortcut.key),
+            Text(
+              arrowIcon == null
+                  ? '${shortcut.key} - ${shortcut.description}'
+                  : '- ${shortcut.description}',
+              textAlign: TextAlign.center,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  void _resumePractice() {
+    widget.engine.resumePractice();
+    Navigator.of(context, rootNavigator: true).pop();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _keyboardFocusNode.requestFocus();
+    });
+  }
+
+  KeyEventResult _handlePauseDialogKey(FocusNode _, KeyEvent event) {
+    if (event is! KeyDownEvent && event is! KeyRepeatEvent) {
+      return KeyEventResult.ignored;
+    }
+    final keyboard = HardwareKeyboard.instance;
+    if (keyboard.isControlPressed ||
+        keyboard.isAltPressed ||
+        keyboard.isMetaPressed) {
+      return KeyEventResult.ignored;
+    }
+    if (event.logicalKey == LogicalKeyboardKey.escape ||
+        event.logicalKey == LogicalKeyboardKey.f1) {
+      _resumePractice();
+      return KeyEventResult.handled;
+    }
+    final backwards =
+        event.logicalKey == LogicalKeyboardKey.arrowUp ||
+        (event.logicalKey == LogicalKeyboardKey.tab && keyboard.isShiftPressed);
+    final forwards =
+        event.logicalKey == LogicalKeyboardKey.arrowDown ||
+        (event.logicalKey == LogicalKeyboardKey.tab &&
+            !keyboard.isShiftPressed);
+    if (backwards || forwards) {
+      _movePauseDialogFocus(backwards: backwards);
+      return KeyEventResult.handled;
+    }
+    return KeyEventResult.ignored;
+  }
+
+  void _movePauseDialogFocus({required bool backwards}) {
+    final controls = _pauseDialogFocusOrder;
+    final currentIndex = controls.indexWhere(
+      (control) => control.node.hasPrimaryFocus,
+    );
+    final nextIndex = currentIndex == -1
+        ? (backwards ? controls.length - 1 : 0)
+        : (currentIndex + (backwards ? controls.length - 1 : 1)) %
+              controls.length;
+    unawaited(_focusPauseDialogControl(controls[nextIndex]));
+  }
+
+  Future<void> _focusPauseDialogControl(
+    ({FocusNode node, String label}) control,
+  ) async {
+    await widget.engine.stopNarration();
+    if (!mounted || !_showingPauseDialog) return;
+    control.node.requestFocus();
+    final focusContext = control.node.context;
+    if (focusContext != null && focusContext.mounted) {
+      await Scrollable.ensureVisible(focusContext);
+    }
+    await widget.engine.courseAudio.speakText(control.label);
+  }
+
+  Future<void> _activatePauseHelpShortcut(
+    ({String key, String description, String? action}) shortcut,
+  ) async {
+    final action = shortcut.action;
+    if (action == 'resume') {
+      _resumePractice();
+      return;
+    }
+    if (action == null) {
+      await widget.engine.courseAudio.speakText(shortcut.description);
+      return;
+    }
+    if (action == 'help') {
+      await widget.engine.narrateHelp();
+      return;
+    }
+    final exerciseShortcut = ExerciseShortcut.values.firstWhere(
+      (candidate) => candidate.name == action,
+      orElse: () =>
+          throw StateError('Atalho de exercício desconhecido: $action'),
+    );
+    await _handleShortcut(exerciseShortcut);
   }
 
   KeyEventResult _handleKeyEvent(FocusNode node, KeyEvent event) {
@@ -173,6 +473,10 @@ final class _ExerciseScreenState extends State<ExerciseScreen>
   }
 
   Future<void> _handleShortcut(ExerciseShortcut shortcut) async {
+    if (shortcut == ExerciseShortcut.help) {
+      await _openPauseDialog(openHelp: true);
+      return;
+    }
     await widget.engine.stopNarration();
     if (!mounted) return;
     await _viewModel.handleShortcut(
@@ -183,25 +487,11 @@ final class _ExerciseScreenState extends State<ExerciseScreen>
           _viewModel.exercise.prompt,
     );
     if (!mounted) return;
-    if (shortcut != ExerciseShortcut.help) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (!mounted) return;
-        final context = _guidanceKey.currentContext;
-        if (context != null) Scrollable.ensureVisible(context);
-      });
-    }
-    if (shortcut == ExerciseShortcut.help && !_viewModel.helpVisible) {
-      if (_viewModel.isPaused) {
-        unawaited(_showPauseDialog());
-        return;
-      } else {
-        _keyboardFocusNode.requestFocus();
-      }
-    }
-    if (shortcut == ExerciseShortcut.help && _viewModel.helpVisible) {
-      await widget.engine.narrateHelp();
-      return;
-    }
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final context = _guidanceKey.currentContext;
+      if (context != null) Scrollable.ensureVisible(context);
+    });
     final announcement = _viewModel.announcement;
     if (announcement != null) {
       await widget.engine.courseAudio.speakText(announcement);
@@ -209,8 +499,14 @@ final class _ExerciseScreenState extends State<ExerciseScreen>
   }
 
   void _pausePractice() {
-    widget.engine.pausePractice();
-    unawaited(_showPauseDialog());
+    unawaited(_openPauseDialog());
+  }
+
+  Future<void> _openPauseDialog({bool openHelp = false}) async {
+    if (!_viewModel.isPaused) widget.engine.pausePractice();
+    await widget.engine.stopNarration();
+    if (!mounted) return;
+    await _showPauseDialog(openHelp: openHelp);
   }
 
   Map<String, String> get _shortcutActions =>
@@ -394,7 +690,7 @@ final class _ExerciseScreenState extends State<ExerciseScreen>
                   spacing: spacing.sm,
                   runSpacing: spacing.sm,
                   children: [
-                    if (!_viewModel.isPaused && !_viewModel.helpVisible)
+                    if (!_viewModel.isPaused)
                       KeyboardNavigationLabel(
                         label: 'Pausar prática',
                         child: OutlinedButton.icon(
@@ -404,23 +700,16 @@ final class _ExerciseScreenState extends State<ExerciseScreen>
                         ),
                       ),
                     KeyboardNavigationLabel(
-                      label: _viewModel.helpVisible
-                          ? 'Fechar atalhos'
-                          : 'Ajuda F1',
+                      label: 'Ajuda F1',
                       child: OutlinedButton.icon(
-                        onPressed: () => _handleShortcut(ExerciseShortcut.help),
+                        onPressed: () =>
+                            unawaited(_openPauseDialog(openHelp: true)),
                         icon: const Icon(Icons.help_outline),
-                        label: Text(
-                          _viewModel.helpVisible
-                              ? 'Fechar atalhos'
-                              : 'Ajuda F1',
-                        ),
+                        label: const Text('Ajuda F1'),
                       ),
                     ),
                   ],
                 ),
-                if (_viewModel.helpVisible)
-                  _ExerciseShortcutHelp(shortcuts: _shortcutActions),
                 SizedBox(height: spacing.md),
                 Text(
                   'Ao sair, os exercícios concluídos ficam salvos. '
@@ -444,10 +733,10 @@ final class _ExerciseScreenState extends State<ExerciseScreen>
                       SizedBox(height: spacing.sm),
                       Semantics(
                         container: true,
-                        label: 'F1 — ajuda e atalhos. Seta para baixo — próxima letra e dedo. Seta para cima — repetir o exercício.',
+                        label: 'F1 — pausa a prática e abre ajuda e atalhos. Seta para baixo — próxima letra e dedo. Seta para cima — repetir o exercício.',
                         child: const ExcludeSemantics(
                           child: Text(
-                            'F1: ajuda · ↓: próxima tecla · ↑: exercício',
+                            'F1: ajuda e pausa · ↓: próxima tecla · ↑: exercício',
                           ),
                         ),
                       ),
@@ -582,66 +871,6 @@ final class _ExerciseOutcomeState extends State<_ExerciseOutcome> {
                   ),
                 ),
               ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-final class _ExerciseShortcutHelp extends StatelessWidget {
-  const _ExerciseShortcutHelp({required this.shortcuts});
-
-  final Map<String, String> shortcuts;
-
-  static const _descriptions = <String, String>{
-    'help': 'abrir ou fechar esta ajuda',
-    'nextKey': 'próxima letra e dedo',
-    'spellRemaining': 'soletrar o restante',
-    'remaining': 'informar o restante',
-    'repeatExercise': 'repetir o exercício',
-    'lessonPresentation': 'apresentação da missão',
-    'lessonInstruction': 'instrução da missão',
-    'currentTime': 'hora atual',
-    'statistics': 'tempo e percentual de acertos',
-    'accuracy': 'percentual de acertos',
-    'repetition': 'repetição atual',
-  };
-
-  @override
-  Widget build(BuildContext context) {
-    final spacing = context.courseTheme.spacing;
-    final items = [
-      for (final shortcut in shortcuts.entries)
-        '${shortcut.key} — ${_descriptions[shortcut.value] ?? shortcut.value}',
-      'Seta para baixo — próxima letra e dedo',
-      'Seta para cima — repetir o exercício',
-      'Seta para direita — informar o restante',
-      'Seta para esquerda — repetição atual',
-      'Tab — acessar os controles; Shift + Tab — controle anterior',
-      'Nos controles, setas para cima e baixo — navegar',
-      'Enter ou espaço — acionar o controle selecionado',
-      'Escape — sair da prática e voltar à missão',
-    ];
-    return Semantics(
-      container: true,
-      label: 'Ajuda. O tempo está pausado. ${items.join('. ')}',
-      child: ExcludeSemantics(
-        child: DvxGameCard(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text(
-                'Ajuda · tempo pausado',
-                style: Theme.of(context).textTheme.titleMedium,
-              ),
-              SizedBox(height: spacing.sm),
-              for (final item in items)
-                Padding(
-                  padding: EdgeInsets.only(bottom: spacing.sm),
-                  child: Text(item),
-                ),
             ],
           ),
         ),

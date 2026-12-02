@@ -1362,7 +1362,7 @@
         {
           "id": "zero1-ajuda",
           "type": "speech",
-          "text": "F1 abre ou fecha a ajuda. F2 fala a próxima letra e o dedo. F3 soletra o restante. F4 fala o restante. F5 repete a apresentação da missão. F6 repete as instruções. F7 repete o exercício. F8 fala a hora. F9 abre o diário de bordo. Escape cancela a prática e volta à missão. Tab acessa os controles.",
+          "text": "F1 pausa a prática e abre o diálogo de ajuda. F2 fala a próxima letra e o dedo. F3 soletra o restante. F4 fala o restante. F5 repete a apresentação da missão. F6 repete as instruções. F7 repete o exercício. F8 fala a hora. F9 abre o diário de bordo. Escape cancela a prática e volta à missão. Tab acessa os controles.",
           "speaker": "zero1",
           "pending": true,
           "fallback": "text"
