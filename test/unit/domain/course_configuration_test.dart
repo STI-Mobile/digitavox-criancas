@@ -5,6 +5,65 @@ import 'package:digitavox_criancas/src/domain/content/course_catalog.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  test('schema 5 exige speaker em toda fala', () {
+    final json = _document();
+    final speech = (_course(json)['audioResources']! as List)
+        .cast<Map<String, Object?>>()
+        .firstWhere((resource) => resource['type'] == 'speech');
+    speech.remove('speaker');
+
+    expect(() => _parse(json), throwsA(isA<CourseContentFormatException>()));
+  });
+
+  test('schema 4 aceita fala sem speaker e infere voz nas linhas de cena', () {
+    final json = _document()..['schemaVersion'] = 4;
+    final lesson = _lesson(json);
+    final leadingScene = lesson['leadingScene']! as Map<String, Object?>;
+    final firstLine =
+        (leadingScene['lines']! as List).first as Map<String, Object?>;
+    lesson['leadingScene'] = {
+      'narrationCueIds': firstLine['audioCueIds'],
+      'instructionCueIds': <String>[],
+      'characterId': firstLine['characterId'],
+      'illustrationId': leadingScene['illustrationId'],
+    };
+    final resources = (_course(json)['audioResources']! as List)
+        .cast<Map<String, Object?>>();
+    for (final resource in resources) {
+      if (resource['type'] == 'speech') resource.remove('speaker');
+    }
+
+    final course = _parse(json);
+    final speechLine = course.modules.single.lessons
+        .map((lesson) => lesson.leadingScene)
+        .whereType<ContentScene>()
+        .expand((scene) => scene.lines)
+        .firstWhere(
+          (line) => line.audioCues.any(
+            (cue) => cue.type == ContentAudioCueType.speech,
+          ),
+        );
+    final speechCue = speechLine.audioCues.firstWhere(
+      (cue) => cue.type == ContentAudioCueType.speech,
+    );
+
+    expect(speechCue.speaker, speechLine.characterId);
+  });
+
+  test('rejeita linhas em pós-cena de lição nos schemas 4 e 5', () {
+    for (final schemaVersion in [4, 5]) {
+      final json = _document()..['schemaVersion'] = schemaVersion;
+      final lessonPostScene = _lesson(json)['postScene']! as Map;
+      lessonPostScene['lines'] = (_module(json)['postScene']! as Map)['lines'];
+
+      expect(
+        () => _parse(json),
+        throwsA(isA<CourseContentFormatException>()),
+        reason: 'schema $schemaVersion não oferece saída para essas linhas',
+      );
+    }
+  });
+
   test('schema 5 maps all available story scenes to their image frames', () {
     final course = _parse();
     final lineCounts = {

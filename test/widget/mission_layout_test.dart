@@ -15,10 +15,10 @@ import 'package:digitavox_criancas/src/presentation/design_system/components/dvx
 import 'package:digitavox_criancas/src/presentation/design_system/course_theme/course_theme.dart';
 import 'package:digitavox_criancas/src/presentation/keyboard_navigation.dart';
 import 'package:digitavox_criancas/src/presentation/scene_screen.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../support/journey_fixture.dart';
 import '../support/recording_audio_guidance.dart';

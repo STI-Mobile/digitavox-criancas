@@ -1,9 +1,9 @@
 import 'package:digitavox_criancas/src/app.dart';
 import 'package:digitavox_criancas/src/application/audio/audio_cue.dart';
 import 'package:digitavox_criancas/src/infrastructure/content/asset_course_catalog.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../support/fake_profile_repository.dart';
 import '../support/recording_audio_guidance.dart';

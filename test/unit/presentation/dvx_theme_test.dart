@@ -2,8 +2,8 @@ import 'package:digitavox_criancas/src/domain/progress/student_progress.dart';
 import 'package:digitavox_criancas/src/presentation/design_system/app_theme/dvx_app_theme.dart';
 import 'package:digitavox_criancas/src/presentation/design_system/course_theme/course_theme.dart';
 import 'package:digitavox_criancas/src/presentation/design_system/tokens/accessibility_tokens.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 void main() {
   test('defaults to Escuro and names the light theme Claro without changing its identifier', () {
