@@ -306,12 +306,14 @@ final class DvxKeyPrompt extends StatefulWidget {
     required this.value,
     required this.nextCharacter,
     required this.inputIndex,
+    this.isPaused = false,
     super.key,
   });
 
   final String value;
   final String nextCharacter;
   final int inputIndex;
+  final bool isPaused;
 
   @override
   State<DvxKeyPrompt> createState() => _DvxKeyPromptState();
@@ -354,7 +356,11 @@ final class _DvxKeyPromptState extends State<DvxKeyPrompt>
     final shouldBlink =
         _showUnderline && !MediaQuery.disableAnimationsOf(context);
     if (shouldBlink) {
-      if (!_blinkController.isAnimating) {
+      if (widget.isPaused) {
+        _blinkController
+          ..stop(canceled: false)
+          ..value = 1;
+      } else if (!_blinkController.isAnimating) {
         _blinkController.repeat(reverse: true);
       }
     } else {

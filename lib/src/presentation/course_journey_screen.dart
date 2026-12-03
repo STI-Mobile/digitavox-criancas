@@ -165,7 +165,6 @@ final class _CourseJourneyScreenState extends State<CourseJourneyScreen> {
       illustration: engine.illustration,
       onComplete: () {},
       continuationLabel: 'Continuar para os exercícios',
-      autofocusContinue: false,
       narrationControls: ({cues}) => _narrationControls(cues: cues),
     );
   }
