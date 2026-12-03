@@ -14,7 +14,17 @@ Schema 4 exige escolhas explícitas de prática, estrelas, teclas, vocabulário,
 
 Todo cue de áudio que declara `asset` também declara `fallback`. Falas usam `fallback: "text"` e incluem o texto correspondente para preservá-lo caso o áudio não possa ser reproduzido; SFX e música usam `fallback: "silent"`.
 
-O catálogo de Exploradores usa schema 4 e mantém `isDemo: false`, conforme a fonte aprovada pelo usuário. Recursos sonoros ainda não produzidos são identificados separadamente por `pending`; esse estado técnico não altera a indicação editorial do curso. As fixtures `demo_course.json`, `integration_demo_course.json` e `docs/examples/journey_course.json` continuam sendo demos técnicas. A composição atual ainda usa `DevelopmentCourseCatalog` com `kDebugMode`, portanto o build release não disponibiliza o catálogo: habilitar a distribuição de cursos é uma decisão de composição separada.
+Schema 5 mantém as escolhas explícitas do schema 4 e normaliza as cenas em linhas com personagem e referências a recursos canônicos de áudio. O parser continua aceitando schema 4 e converte as cenas legadas ao modelo atual antes de expor o curso.
+
+Schema 4 permitia recursos de fala (`type: "speech"`) sem `speaker`; schema 5 exige `speaker` em todo recurso de fala. Nas linhas de cena, esse valor deve corresponder ao `characterId`. A leitura de schema 4 continua compatível: o parser infere um `speaker` ausente pelo personagem da linha, inclusive pelo `characterId` de fallback das cenas legadas. Recursos de fala fora de linhas de cena permanecem sem speaker apenas no caminho legado. O parser não inventa personagens: uma cena legada sem personagem identificável continua sendo rejeitada. Ao migrar um catálogo para schema 5, declare `speaker` explicitamente em cada fala.
+
+O catálogo de Exploradores usa schema 5 e mantém `isDemo: false`, conforme a fonte aprovada pelo usuário. Recursos sonoros ainda não produzidos são identificados separadamente por `pending`; esse estado técnico não altera a indicação editorial do curso. As fixtures `demo_course.json`, `integration_demo_course.json` e `docs/examples/journey_course.json` continuam sendo demos técnicas e permanecem em schema 2 para testar compatibilidade. A composição atual ainda usa `DevelopmentCourseCatalog` com `kDebugMode`, portanto o build release não disponibiliza o catálogo: habilitar a distribuição de cursos é uma decisão de composição separada.
+
+### Evolução do schema
+
+Ao introduzir uma nova versão, atualize conjuntamente o parser e suas migrações em `lib/src/domain/content/`, as variantes correspondentes em `docs/course.schema.json`, a versão do catálogo atual quando ele usar o novo formato, testes de compatibilidade e esta documentação. Não atualize as fixtures legadas apenas para igualar a versão atual: elas verificam que versões antigas continuam aceitas. Schema do catálogo e schema de progresso são contratos independentes.
+
+`make check-content-schema` automatiza a decodificação do JSON Schema, verifica que a versão atual publicada está declarada e executa testes do parser e do catálogo real. `make check` já inclui esses testes. Não há um executor de JSON Schema no runtime nem uma dependência de validador para comparar integralmente o contrato formal com cada catálogo; validar o documento por uma implementação Draft 2020-12 e revisar decisões de migração ainda são etapas manuais. O alvo também não valida a existência ou a reprodução dos arquivos de mídia.
 
 ## Escolhas declaradas pelo curso
 
@@ -79,7 +89,7 @@ A cena da introdução não é herdada pela prática. A atividade recebe somente
 
 No schema 4, `leadingScene` contém a apresentação da missão, e `postScene` opcionalmente referencia uma ilustração do catálogo pelo seu ID. A tela de conclusão mostra a imagem dessa referência para qualquer missão que a declare; não há personagem ou missão codificados especialmente. Missões sem `postScene` não exibem ilustração adicional.
 
-`postScene.lines` associa a sequência de falas e efeitos à ilustração da conclusão; as linhas visuais da ilustração continuam contendo somente imagens e descrições. Cada linha de cena aparece em uma tela separada, seus cues são reproduzidos juntos e o texto acessível vem das falas canônicas ou, para efeitos não verbais, da descrição correspondente da imagem. Na cerimônia do Módulo 1, Stella apresenta a decolagem com seu efeito, cada alienígena aparece com seu próprio som e Stella encerra com a fanfarra ao conceder o distintivo de Cadete de Bronze.
+Somente `module.postScene` aceita `lines` para associar falas e efeitos à ilustração da conclusão. `lesson.postScene` aceita apenas `illustrationId`: linhas nessa posição são rejeitadas, pois a conclusão da lição não tem fluxo de reprodução ou exibição para elas. As linhas visuais da ilustração continuam contendo somente imagens e descrições. Cada linha de pós-cena de módulo aparece em uma tela separada, seus cues são reproduzidos juntos e o texto acessível vem das falas canônicas ou, para efeitos não verbais, da descrição correspondente da imagem. Na cerimônia do Módulo 1, Stella apresenta a decolagem com seu efeito, cada alienígena aparece com seu próprio som e Stella encerra com a fanfarra ao conceder o distintivo de Cadete de Bronze.
 
 ## Dinâmica de prática e tempo
 
@@ -127,7 +137,7 @@ A Corrida de Energia declara `optional: true` e `prerequisiteEventId: "m1-decola
 
 ## Áudio local e herança por evento
 
-Os arrays de `audioGuidance` do schema 4 contêm IDs de `audioResources`, resolvidos antes da apresentação. Eventos são `start`, `correctInput`, `incorrectInput` e `completed`; os eventos de conclusão são emitidos no nível correto pelo engine. `lesson.audioGuidance.completed` celebra a missão, não cada exercício.
+Os arrays de `audioGuidance` dos schemas 4 e 5 contêm IDs de `audioResources`, resolvidos antes da apresentação. Eventos são `start`, `correctInput`, `incorrectInput` e `completed`; os eventos de conclusão são emitidos no nível correto pelo engine. `lesson.audioGuidance.completed` celebra a missão, não cada exercício.
 
 Somente `correctInput` e `incorrectInput` podem ser herdados entre curso → módulo → lição → exercício, com o mais específico substituindo o evento correspondente. `start` e `completed` permanecem locais: abrir uma atividade não repete a introdução ou a celebração do pai. Na mesma etapa, a cena fornece a apresentação local, preservando outros eventos locais. `CourseAudioConfiguration.inheritFrom()` combina eventos, mas a política do engine limita a herança entre ancestrais ao feedback por entrada.
 
@@ -137,7 +147,7 @@ Recursos não produzidos declaram `pending: true`, não declaram um `asset` pron
 - `sfx`/`music`: `fallback: "silent"`; omitidos até existir mídia, sem substituir por um falso som de alien ou efeito aprovado;
 - `sfx` pendente de erro: `fallback: "systemClick"`, o sinal técnico nativo do sistema. Esse fallback só é permitido para SFX pendente e não se apresenta como um asset narrativo produzido.
 
-Para incorporar mídia produzida, remover o estado pendente, declarar o asset real sob `assets/audio/` e incluí-lo no bundle. Fala continua exigindo texto acessível no schema 4. Caminhos não podem atravessar diretórios. A ausência de áudio preserva texto, semântica, teclado, avaliação e progresso. Vozes diferentes e qualidade de pronúncia exigem teste físico; `speaker` sozinho não comprova uma voz final produzida.
+Para incorporar mídia produzida, remover o estado pendente, declarar o asset real sob `assets/audio/` e incluí-lo no bundle. Fala exige texto acessível no schema 5. Caminhos não podem atravessar diretórios. A ausência de áudio preserva texto, semântica, teclado, avaliação e progresso. Vozes diferentes e qualidade de pronúncia exigem teste físico; `speaker` sozinho não comprova uma voz final produzida.
 
 ## Retomada e evolução do progresso
 
@@ -149,6 +159,6 @@ Schema de conteúdo e schema de progresso são contratos independentes, ainda qu
 
 ## Validações e limites de verificação
 
-O parser rejeita campos desconhecidos no schema 4, valores de tipo incorreto, IDs duplicados no curso, referências ausentes, ciclos entre lições/eventos, dependência obrigatória de bônus, recompensa ou voz inexistente, teclas fora de `allowedKeys`, palavras fora do corpus, separadores não suportados, faixas inválidas e capacidades sem executor. A existência e a reprodução de mídia pronta são verificadas no bundle/player; referências pendentes não simulam arquivos presentes.
+O parser rejeita campos desconhecidos nos schemas 4 e 5, valores de tipo incorreto, IDs duplicados no curso, referências ausentes, ciclos entre lições/eventos, dependência obrigatória de bônus, recompensa ou voz inexistente, teclas fora de `allowedKeys`, palavras fora do corpus, separadores não suportados, faixas inválidas e capacidades sem executor. A existência e a reprodução de mídia pronta são verificadas no bundle/player; referências pendentes não simulam arquivos presentes.
 
 Testes automatizados cobrem os parâmetros do storyboard, referências canônicas, capacidades e fronteiras de estrelas/tempo. `make check` verifica código e testes; não comprova VoiceOver/TalkBack, som físico, conforto infantil nem calibração de 5–10 minutos. Essas verificações continuam manuais e não foram declaradas concluídas por esta alteração.
