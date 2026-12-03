@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../application/course_journey_engine.dart';
 import '../domain/content/course_catalog.dart';
@@ -33,7 +33,6 @@ final class SceneScreen extends StatefulWidget {
     required this.onComplete,
     required this.narrationControls,
     this.continuationLabel = 'Continuar para o curso',
-    this.autofocusContinue = true,
     super.key,
   }) : assert(lines.length > 0);
 
@@ -43,7 +42,6 @@ final class SceneScreen extends StatefulWidget {
   final VoidCallback onComplete;
   final Widget Function({List<ContentAudioCue>? cues}) narrationControls;
   final String continuationLabel;
-  final bool autofocusContinue;
 
   @override
   State<SceneScreen> createState() => _SceneScreenState();
@@ -166,7 +164,6 @@ final class _SceneScreenState extends State<SceneScreen> {
                       ? 'continue-to-${widget.lines[_lineIndex + 1].character.name}'
                       : 'continue-to-course',
                 ),
-                autofocus: widget.autofocusContinue,
                 onPressed: _continue,
                 child: const Text('Continuar'),
               ),

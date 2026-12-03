@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Institutional colors. Widgets should prefer semantic theme colors.
 abstract final class BrandColors {

@@ -15,10 +15,10 @@ import 'package:digitavox_criancas/src/presentation/design_system/components/dvx
 import 'package:digitavox_criancas/src/presentation/design_system/course_theme/course_theme.dart';
 import 'package:digitavox_criancas/src/presentation/keyboard_navigation.dart';
 import 'package:digitavox_criancas/src/presentation/scene_screen.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../support/journey_fixture.dart';
 import '../support/recording_audio_guidance.dart';
@@ -111,7 +111,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('pauses without accepting input and restores the typing focus', (
+  testWidgets('manual pause opens the pause dialog and resumes typing', (
     tester,
   ) async {
     await pumpJourney(tester);
@@ -122,11 +122,36 @@ void main() {
     await tester.sendKeyEvent(LogicalKeyboardKey.enter);
     await tester.pumpAndSettle();
     expect(engine.session!.isPaused, isTrue);
-    expect(_focusedLabel(), 'Retomar prática');
+    expect(find.text('Prática pausada'), findsOneWidget);
+    expect(
+      find.text(
+        'Prática pausada. Pressione esc ou F1 para retomar, navegue utilizando as setas ou tab',
+      ),
+      findsOneWidget,
+    );
+    expect(find.text('Retomar'), findsOneWidget);
+    expect(find.text('Retomar prática'), findsNothing);
+    expect(find.text('Abrir Ajuda'), findsOneWidget);
+    expect(
+      audio.playedCues.whereType<SpeechCue>().last.text,
+      'Prática pausada. Pressione esc ou F1 para retomar, navegue utilizando as setas ou tab',
+    );
+    await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+    await tester.pumpAndSettle();
+    expect(_focusedLabel(), 'Abrir Ajuda');
+    await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+    await tester.pumpAndSettle();
+    expect(_focusedLabel(), 'Retomar a prática');
+    await tester.tap(find.text('Abrir Ajuda'));
+    await tester.pumpAndSettle();
+    expect(find.text('F1 - retomar a prática'), findsOneWidget);
+    expect(find.text('Fechar Ajuda'), findsNothing);
+    expect(find.text('Abrir Ajuda'), findsNothing);
+
     await tester.sendKeyEvent(LogicalKeyboardKey.keyF, character: 'f');
     await tester.pump();
     expect(engine.session!.typedInput, isEmpty);
-    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
     await tester.pumpAndSettle();
     expect(engine.session!.isPaused, isFalse);
     expect(
@@ -136,28 +161,101 @@ void main() {
     await tester.sendKeyEvent(LogicalKeyboardKey.f1);
     await tester.pumpAndSettle();
     expect(engine.session!.isPaused, isTrue);
-    expect(find.text('Ajuda · tempo pausado'), findsOneWidget);
+    expect(find.text('Prática pausada'), findsOneWidget);
+    expect(find.text('Ajuda · tempo pausado'), findsNothing);
     await tester.sendKeyEvent(LogicalKeyboardKey.f1);
     await tester.pumpAndSettle();
     expect(engine.session!.isPaused, isFalse);
+    expect(find.text('Prática pausada'), findsNothing);
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('bottom help box shows arrow queries without consuming input', (
+  testWidgets('shows a pause dialog after an app interruption', (tester) async {
+    await pumpJourney(tester);
+    await startMission(tester);
+
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    await tester.pump();
+    expect(engine.session!.isPaused, isTrue);
+
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await tester.pumpAndSettle();
+    expect(find.text('Prática pausada'), findsOneWidget);
+    expect(find.text('Retomar'), findsOneWidget);
+    expect(find.byType(Dialog), findsOneWidget);
+    expect(
+      find.bySemanticsLabel(
+        'Prática pausada. Pressione esc ou F1 para retomar, navegue utilizando as setas ou tab',
+      ),
+      findsOneWidget,
+    );
+    final title = tester.widget<Text>(find.text('Prática pausada'));
+    expect(title.textAlign, TextAlign.center);
+    expect(
+      title.style,
+      Theme.of(tester.element(find.text('Prática pausada')))
+          .textTheme
+          .titleLarge,
+    );
+    final resumeButton = tester.widget<TextButton>(
+      find.widgetWithText(TextButton, 'Retomar'),
+    );
+    expect(
+      resumeButton.style?.backgroundColor?.resolve({}),
+      DvxAppTheme.resolve(AppThemePreference.standard).colorScheme.tertiary,
+    );
+    expect(
+      resumeButton.style?.shape?.resolve({}),
+      RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(
+          tester.element(find.text('Retomar')).courseTheme.radius.md,
+        ),
+      ),
+    );
+    final dialogShape = RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(32),
+      side: BorderSide(
+        color: Theme.of(tester.element(find.byType(Dialog)))
+            .colorScheme
+            .tertiary,
+        width: 3,
+      ),
+    );
+    final dialogSurface = find.byWidgetPredicate(
+      (widget) => widget is Material && widget.shape == dialogShape,
+    );
+    expect(dialogSurface, findsOneWidget);
+    final dialogRect = tester.getRect(dialogSurface);
+    final buttonRect = tester.getRect(
+      find.widgetWithText(TextButton, 'Retomar'),
+    );
+    expect(buttonRect.center.dy, closeTo(dialogRect.bottom, 0.5));
+    expect(buttonRect.top, lessThan(dialogRect.bottom));
+    expect(buttonRect.bottom, greaterThan(dialogRect.bottom));
+
+    await tester.tap(find.text('Retomar'));
+    await tester.pumpAndSettle();
+    expect(engine.session!.isPaused, isFalse);
+    expect(
+      FocusManager.instance.primaryFocus?.debugLabel,
+      'entrada do exercício',
+    );
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('pause dialog contains actionable help shortcuts', (
     tester,
   ) async {
     await pumpJourney(tester);
     await startMission(tester);
-    await tester.sendKeyEvent(LogicalKeyboardKey.keyF, character: 'f');
-    await tester.pumpAndSettle();
-    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
-    await tester.pumpAndSettle();
     final box = find.widgetWithText(DvxGameCard, 'Ajuda do exercício');
     expect(box, findsOneWidget);
     expect(
       find.descendant(
         of: box,
-        matching: find.text('F1: ajuda · ↓: próxima tecla · ↑: exercício'),
+        matching: find.text(
+          'F1: ajuda e pausa · ↓: próxima tecla · ↑: exercício',
+        ),
       ),
       findsOneWidget,
     );
@@ -165,61 +263,92 @@ void main() {
       find.descendant(
         of: box,
         matching: find.bySemanticsLabel(
-          'F1 — ajuda e atalhos. Seta para baixo — próxima letra e dedo. Seta para cima — repetir o exercício.',
+          'F1 — pausa a prática e abre ajuda e atalhos. Seta para baixo — próxima letra e dedo. Seta para cima — repetir o exercício.',
         ),
       ),
       findsOneWidget,
     );
     await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
     await tester.pumpAndSettle();
-    expect(
-      find.descendant(
-        of: box,
-        matching: find.bySemanticsLabel('Próxima tecla: f.'),
-      ),
-      findsOneWidget,
-    );
+    expect(engine.session!.announcement, 'Próxima tecla: f.');
     await tester.sendKeyEvent(LogicalKeyboardKey.arrowUp);
     await tester.pumpAndSettle();
-    expect(
-      find.descendant(
-        of: box,
-        matching: find.bySemanticsLabel('Exercício: fj.'),
-      ),
-      findsOneWidget,
-    );
-    expect(engine.session!.totalInputs, 0);
-    await tester.sendKeyEvent(LogicalKeyboardKey.keyF, character: 'f');
-    await tester.pumpAndSettle();
-    await tester.sendKeyEvent(LogicalKeyboardKey.f1);
+    expect(engine.session!.announcement, 'Exercício: f.');
+    await tester.tap(find.text('Ajuda F1'));
     await tester.pumpAndSettle();
     expect(engine.session!.isPaused, isTrue);
-    await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
-    await tester.pumpAndSettle();
+    expect(find.text('Prática pausada'), findsOneWidget);
+    expect(find.text('Ajuda · tempo pausado'), findsNothing);
+    expect(find.text('Fechar Ajuda'), findsNothing);
+    expect(find.byType(TextButton), findsNWidgets(19));
+    for (final (icon, label) in [
+      (Icons.arrow_downward, 'Seta para baixo'),
+      (Icons.arrow_upward, 'Seta para cima'),
+      (Icons.arrow_forward, 'Seta para direita'),
+      (Icons.arrow_back, 'Seta para esquerda'),
+    ]) {
+      final arrow = find.byWidgetPredicate(
+        (widget) =>
+            widget is Icon &&
+            widget.icon == icon &&
+            widget.semanticLabel == label,
+      );
+      expect(arrow, findsOneWidget);
+    }
+    expect(find.text('Seta para baixo - próxima letra e dedo'), findsNothing);
+    expect(find.text('- próxima letra e dedo'), findsOneWidget);
+    final firstShortcutButton = find.text('F1 - retomar a prática');
+    final nextKeyButton = find.text('F2 - próxima letra e dedo');
+    expect(firstShortcutButton, findsOneWidget);
+    expect(nextKeyButton, findsOneWidget);
+    final shortcutButton = tester.widget<TextButton>(
+      find.widgetWithText(TextButton, 'F2 - próxima letra e dedo'),
+    );
     expect(
-      find.descendant(
-        of: box,
-        matching: find.bySemanticsLabel('Próxima tecla: j.'),
+      shortcutButton.style?.shape?.resolve({}),
+      RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(
+          tester.element(nextKeyButton).courseTheme.radius.md,
+        ),
       ),
-      findsOneWidget,
     );
-    expect(
-      find.descendant(
-        of: box,
-        matching: find.text('Prática pausada. O tempo está parado.'),
-      ),
-      findsOneWidget,
-    );
-    await tester.sendKeyEvent(LogicalKeyboardKey.f1);
+    await tester.sendKeyEvent(LogicalKeyboardKey.tab);
     await tester.pumpAndSettle();
     expect(
-      FocusManager.instance.primaryFocus?.debugLabel,
-      'entrada do exercício',
+      audio.playedCues.whereType<SpeechCue>().last.text,
+      'Seta para baixo: próxima letra e dedo',
     );
-    await tester.sendKeyEvent(LogicalKeyboardKey.keyJ, character: 'j');
+    expect(_focusedLabel(), 'Seta para baixo: próxima letra e dedo');
+    await tester.sendKeyEvent(LogicalKeyboardKey.tab);
     await tester.pumpAndSettle();
-    expect(box, findsNothing);
-    expect(_focusedLabel(), 'Próximo exercício');
+    expect(_focusedLabel(), 'Seta para cima: repetir o exercício');
+    for (var index = 0; index < 16; index++) {
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.pumpAndSettle();
+    }
+    expect(_focusedLabel(), 'Escape: retomar a prática');
+    await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+    await tester.pumpAndSettle();
+    expect(_focusedLabel(), 'Retomar a prática');
+    await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+    await tester.pumpAndSettle();
+    expect(_focusedLabel(), 'Seta para baixo: próxima letra e dedo');
+    final firstRect = tester.getRect(firstShortcutButton);
+    final secondRect = tester.getRect(nextKeyButton);
+    expect(firstRect.top, lessThan(secondRect.top));
+
+    await tester.ensureVisible(nextKeyButton);
+    await tester.pumpAndSettle();
+    await tester.tap(nextKeyButton);
+    await tester.pumpAndSettle();
+    expect(engine.session!.announcement, 'Próxima tecla: f.');
+    expect(engine.session!.isPaused, isTrue);
+    expect(find.text('Prática pausada'), findsOneWidget);
+
+    await tester.tap(find.text('Retomar'));
+    await tester.pumpAndSettle();
+    expect(engine.session!.isPaused, isFalse);
+    expect(engine.session!.totalInputs, 0);
     expect(tester.takeException(), isNull);
   });
 

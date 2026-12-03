@@ -1,7 +1,7 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../application/course_journey_engine.dart';
 import '../domain/content/course_catalog.dart';
@@ -132,7 +132,6 @@ final class _CourseJourneyScreenState extends State<CourseJourneyScreen> {
       illustration: engine.illustration,
       onComplete: () {},
       continuationLabel: 'Continuar para os exercícios',
-      autofocusContinue: false,
       narrationControls: ({cues}) => _narrationControls(cues: cues),
     );
   }

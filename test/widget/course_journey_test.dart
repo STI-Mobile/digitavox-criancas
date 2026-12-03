@@ -16,10 +16,10 @@ import 'package:digitavox_criancas/src/presentation/design_system/course_theme/c
 import 'package:digitavox_criancas/src/presentation/design_system/tokens/accessibility_tokens.dart';
 import 'package:digitavox_criancas/src/presentation/keyboard_navigation.dart';
 import 'package:digitavox_criancas/src/presentation/scene_screen.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../support/journey_fixture.dart';
 import '../support/recording_audio_guidance.dart';
@@ -91,6 +91,60 @@ void main() {
       expect(tester.takeException(), isNull);
     },
   );
+
+  testWidgets('first Tab on a scene focuses its continuation', (tester) async {
+    final json = journeyJson();
+    final course = (json['courses'] as List).single as Map<String, Object?>;
+    course['isDemo'] = false;
+    final scene = course['scene'] as Map<String, Object?>;
+    scene['instruction'] = 'Vamos explorar a jornada.';
+    scene['narrationCues'] = [
+      {
+        'id': 'journey-start',
+        'type': 'speech',
+        'text': 'Bem-vindo à jornada de demonstração.',
+        'asset': 'assets/audio/demo/welcome.wav',
+        'speaker': 'aurora',
+        'fallback': 'text',
+      },
+    ];
+    scene['instructionCues'] = [
+      {
+        'id': 'journey-instruction',
+        'type': 'speech',
+        'text': 'Vamos explorar a jornada.',
+        'asset': 'assets/audio/demo/preparation.wav',
+        'speaker': 'explorer',
+        'fallback': 'text',
+      },
+    ];
+    await _pumpDemo(
+      tester,
+      repository: _createRepository(),
+      audio: RecordingAudioGuidance(),
+      catalog: JourneyFixtureCatalog(json),
+    );
+    expect(find.byType(SceneScreen), findsOneWidget);
+
+    await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+    await tester.pumpAndSettle();
+
+    expect(_focusedLabel(), startsWith('Continuar para '));
+    expect(_focusedLabel(), isNot('Ouvir apresentação'));
+
+    await tester.tap(find.text('Continuar'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Continuar'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Começar curso'));
+    await tester.pumpAndSettle();
+    expect(find.byType(SceneScreen), findsOneWidget);
+
+    await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+    await tester.pumpAndSettle();
+
+    expect(_focusedLabel(), 'Continuar para os exercícios');
+  });
 
   testWidgets(
     'course introduction shows Stella then ZERO-1 before the module list',
@@ -322,8 +376,10 @@ void main() {
       await tester.pumpAndSettle();
       await tester.sendKeyEvent(LogicalKeyboardKey.space, character: ' ');
       await tester.pumpAndSettle();
-      expect(_focusedLabel(), 'Retomar prática');
-      await tester.sendKeyEvent(LogicalKeyboardKey.space, character: ' ');
+      expect(find.text('Prática pausada'), findsOneWidget);
+      expect(find.text('Retomar'), findsOneWidget);
+      expect(find.text('Retomar prática'), findsNothing);
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
       await tester.pumpAndSettle();
       expect(
         FocusManager.instance.primaryFocus?.debugLabel,
@@ -465,8 +521,9 @@ void main() {
       await tester.sendKeyEvent(LogicalKeyboardKey.space, character: ' ');
       await tester.pumpAndSettle();
       expect(audio.playedCues.whereType<ClickCue>().length, clicksBefore);
-      expect(_focusedLabel(), 'Retomar prática');
-      await tester.sendKeyEvent(LogicalKeyboardKey.space, character: ' ');
+      expect(find.text('Prática pausada'), findsOneWidget);
+      expect(find.text('Retomar prática'), findsNothing);
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
       await tester.pumpAndSettle();
       expect(
         FocusManager.instance.primaryFocus?.debugLabel,
@@ -846,12 +903,18 @@ void main() {
     await tester.sendKeyEvent(LogicalKeyboardKey.f1);
     await tester.pumpAndSettle();
 
-    expect(find.text('Ajuda · tempo pausado'), findsOneWidget);
-    expect(find.textContaining('F9 — tempo'), findsOneWidget);
+    expect(find.text('Prática pausada'), findsOneWidget);
+    expect(find.text('Ajuda · tempo pausado'), findsNothing);
+    expect(
+      find.textContaining('F9 - tempo e percentual de acertos'),
+      findsOneWidget,
+    );
+
+    await tester.tap(find.text('Retomar'));
+    await tester.pumpAndSettle();
 
     await tester.sendKeyEvent(LogicalKeyboardKey.escape);
     await tester.pumpAndSettle();
-
     expect(find.text('Sensores da Aurora'), findsWidgets);
     expect(find.text('Começar missão'), findsOneWidget);
 
