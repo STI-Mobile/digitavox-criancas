@@ -4,10 +4,10 @@ import 'package:digitavox_criancas/src/app.dart';
 import 'package:digitavox_criancas/src/data/persistence/local_profile_repository.dart';
 import 'package:digitavox_criancas/src/data/persistence/shared_preferences_progress_store.dart';
 import 'package:digitavox_criancas/src/infrastructure/content/asset_course_catalog.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../test/support/recording_audio_guidance.dart';

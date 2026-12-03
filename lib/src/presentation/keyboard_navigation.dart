@@ -1,7 +1,7 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Menus use the same ordered, circular traversal for arrows and Tab.
 /// Exercise input handles its own arrows before events reach this scope.

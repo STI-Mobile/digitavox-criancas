@@ -327,12 +327,17 @@ Map<String, Object?> _upgradeSchema4Course(Map<String, Object?> json) {
     };
   }
 
-  Map<String, Object?>? postScene(Object? raw) {
+  Map<String, Object?>? postScene(
+    Object? raw, {
+    bool includeIllustrationAudioLines = true,
+  }) {
     if (raw == null) return null;
     if (raw is! Map<String, Object?>) {
       throw const CourseContentFormatException('postScene deve ser um objeto.');
     }
-    if (raw.containsKey('lines')) return raw;
+    if (raw.containsKey('lines') || !includeIllustrationAudioLines) {
+      return raw;
+    }
     final illustration = illustrations[_requiredString(raw, 'illustrationId')];
     if (illustration == null) return raw;
     final lines = <Map<String, Object?>>[];
@@ -358,7 +363,10 @@ Map<String, Object?> _upgradeSchema4Course(Map<String, Object?> json) {
     if (lesson.containsKey('leadingScene'))
       'leadingScene': scene(lesson['leadingScene']),
     if (lesson.containsKey('postScene'))
-      'postScene': postScene(lesson['postScene']),
+      'postScene': postScene(
+        lesson['postScene'],
+        includeIllustrationAudioLines: false,
+      ),
     'exercises': [
       for (final exercise in _requiredObjectList(lesson, 'exercises'))
         normalizeExercise(exercise),
@@ -397,7 +405,10 @@ Map<String, Object?> _upgradeSchema4Course(Map<String, Object?> json) {
   };
 }
 
-Map<String, Object?> _prepareSchema5Course(Map<String, Object?> json) {
+Map<String, Object?> _prepareSchema5Course(
+  Map<String, Object?> json, {
+  bool allowLegacyMissingSpeechSpeakers = false,
+}) {
   _requireKeys(json, {
     'id',
     'title',
@@ -523,6 +534,13 @@ Map<String, Object?> _prepareSchema5Course(Map<String, Object?> json) {
         'Toda fala do schema 5 exige texto canônico acessível.',
       );
     }
+    if (cue.type == ContentAudioCueType.speech &&
+        cue.speaker == null &&
+        !allowLegacyMissingSpeechSpeakers) {
+      throw const CourseContentFormatException(
+        'Toda fala do schema 5 exige um speaker.',
+      );
+    }
     if (cue.speaker != null && !characterIds.contains(cue.speaker)) {
       throw CourseContentFormatException('Voz desconhecida: ${cue.speaker}.');
     }
@@ -569,7 +587,10 @@ Map<String, Object?> _prepareSchema5Course(Map<String, Object?> json) {
     final cueIds = _optionalTextList(line, 'audioCueIds');
     final cues = resolve(cueIds, '$field.audioCueIds');
     for (final cue in cues) {
-      if (cue['type'] == 'speech' && cue['speaker'] != characterId) {
+      if (cue['type'] != 'speech') continue;
+      if (cue['speaker'] == null && allowLegacyMissingSpeechSpeakers) {
+        cue['speaker'] = characterId;
+      } else if (cue['speaker'] != characterId) {
         throw CourseContentFormatException(
           'A fala ${cue['id']} não pertence ao personagem $characterId '
           'da linha de $field.',
@@ -874,6 +895,12 @@ Map<String, Object?> _prepareSchema5Course(Map<String, Object?> json) {
         'optional',
         'exercises',
       }, 'lição');
+      if (_optionalObject(lesson, 'postScene')?.containsKey('lines') == true) {
+        throw const CourseContentFormatException(
+          'Pós-cena de lição aceita apenas ilustração; linhas são suportadas '
+          'somente em pós-cena de módulo.',
+        );
+      }
       final lessonId = _requiredString(lesson, 'id');
       if (lessonById.containsKey(lessonId)) {
         throw CourseContentFormatException(

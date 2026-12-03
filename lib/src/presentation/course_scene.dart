@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../domain/content/course_catalog.dart';
 import 'design_system/course_theme/course_theme.dart';

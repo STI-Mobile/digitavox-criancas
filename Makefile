@@ -1,4 +1,4 @@
-.PHONY: bootstrap setup format format-check analyze lint test test-unit test-widget test-integration coverage check build-android build-android-dev build-ios-dev setup-ios ios-sign ios-prepare-signing ios-build ios-testflight test-ios-tooling run
+.PHONY: bootstrap setup format format-check analyze lint test test-unit test-widget test-integration coverage check check-content-schema build-android build-android-dev build-ios-dev setup-ios ios-sign ios-prepare-signing ios-build ios-testflight test-ios-tooling run
 
 BUILD_NUMBER ?=
 BUILD_NUMBER_ARGUMENT = $(if $(BUILD_NUMBER),--build-number=$(BUILD_NUMBER))
@@ -36,6 +36,9 @@ coverage:
 	flutter test --coverage test
 
 check: format-check analyze test
+
+check-content-schema:
+	flutter test test/unit/domain/course_catalog_test.dart test/unit/domain/course_configuration_test.dart test/unit/application/storyboard_journey_test.dart
 
 build-android:
 	flutter build apk --debug --flavor dev

@@ -739,7 +739,10 @@ final class CourseCatalogDocument {
     final courses = _requiredObjectList(json, 'courses')
         .map(
           (course) => Course.fromJson(switch (schemaVersion) {
-            4 => _prepareSchema5Course(_upgradeSchema4Course(course)),
+            4 => _prepareSchema5Course(
+              _upgradeSchema4Course(course),
+              allowLegacyMissingSpeechSpeakers: true,
+            ),
             5 => _prepareSchema5Course(course),
             _ => course,
           }),

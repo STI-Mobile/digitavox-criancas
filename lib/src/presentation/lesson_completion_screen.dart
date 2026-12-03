@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:digitavox_criancas/src/domain/content/course_catalog.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'design_system/components/dvx_game_components.dart';
 import 'design_system/course_theme/course_theme.dart';
