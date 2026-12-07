@@ -311,6 +311,11 @@ final class _ExerciseScreenState extends State<ExerciseScreen>
         }
       });
       await dialog;
+      if (mounted &&
+          _viewModel.isPaused &&
+          _viewModel.status != ExerciseSessionStatus.completed) {
+        _resumePractice(dismissDialog: false);
+      }
     } finally {
       _showingPauseDialog = false;
       _pauseHelpExpanded = false;
@@ -358,9 +363,9 @@ final class _ExerciseScreenState extends State<ExerciseScreen>
     );
   }
 
-  void _resumePractice() {
+  void _resumePractice({bool dismissDialog = true}) {
     widget.engine.resumePractice();
-    Navigator.of(context, rootNavigator: true).pop();
+    if (dismissDialog) Navigator.of(context, rootNavigator: true).pop();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) _keyboardFocusNode.requestFocus();
     });

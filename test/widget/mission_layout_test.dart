@@ -170,6 +170,29 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('Android back dismisses pause help and resumes practice', (
+    tester,
+  ) async {
+    await pumpJourney(tester);
+    await startMission(tester);
+    await tester.tap(find.text('Ajuda F1'));
+    await tester.pumpAndSettle();
+
+    expect(engine.session!.isPaused, isTrue);
+    expect(find.text('F1 - retomar a prática'), findsOneWidget);
+
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+
+    expect(find.text('Prática pausada'), findsNothing);
+    expect(engine.session!.isPaused, isFalse);
+    expect(
+      FocusManager.instance.primaryFocus?.debugLabel,
+      'entrada do exercício',
+    );
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('shows a pause dialog after an app interruption', (tester) async {
     await pumpJourney(tester);
     await startMission(tester);
