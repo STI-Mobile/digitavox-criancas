@@ -140,6 +140,64 @@ final class CourseJourneyEngine extends ChangeNotifier {
   bool get canReplayNarration =>
       courseAudio.hasCues(currentAudioConfiguration, CourseAudioEvent.start);
 
+  bool hasAccessibilityCues(Iterable<String> cueIds) => cueIds.every((id) {
+    final cue = course.audioResources[id];
+    return cue?.type == ContentAudioCueType.a11y;
+  });
+
+  Future<void> narrateAccessibilityCues(
+    Iterable<String> cueIds, {
+    required String fallbackText,
+  }) async {
+    final cues = <ContentAudioCue>[];
+    for (final id in cueIds) {
+      final cue = course.audioResources[id];
+      if (cue == null) {
+        await courseAudio.speakText(fallbackText);
+        return;
+      }
+      if (cue.type != ContentAudioCueType.a11y) {
+        throw StateError('O recurso $id não é uma narração a11y.');
+      }
+      cues.add(cue);
+    }
+    if (cues.isEmpty) {
+      await courseAudio.speakText(fallbackText);
+      return;
+    }
+    await courseAudio.play(
+      CourseAudioConfiguration(start: cues),
+      CourseAudioEvent.start,
+    );
+  }
+
+  Future<void> narrateAccessibilityText(String text) async {
+    final normalized = _normalizeAccessibilityText(text);
+    final explicitCueId = switch (normalized) {
+      'abrirajuda' || 'ajudaf1' => 'ajuda-f1',
+      _ when normalized.startsWith('continuar') =>
+        normalized.contains('zero1')
+            ? 'btn-continuar-fala-zero1'
+            : 'btn-continuar',
+      _ => null,
+    };
+    final cue = explicitCueId == null
+        ? course.audioResources.values
+              .where(
+                (resource) =>
+                    resource.type == ContentAudioCueType.a11y &&
+                    _normalizeAccessibilityText(resource.text ?? '') ==
+                        normalized,
+              )
+              .firstOrNull
+        : course.audioResources[explicitCueId];
+    if (cue == null) {
+      await courseAudio.speakText(text);
+      return;
+    }
+    await narrateAccessibilityCues([cue.id], fallbackText: text);
+  }
+
   /// Illustrations belong to the visible scene, never to an ancestor's practice.
   CourseIllustration? get illustration {
     final id = _stage == JourneyStage.moduleCompletion
@@ -584,6 +642,28 @@ final class CourseJourneyEngine extends ChangeNotifier {
           CourseAudioEvent.start,
         );
 
+  Future<void> replayLessonPresentation({required String fallbackText}) =>
+      _replayLessonSceneCues(
+        _lesson?.scene?.narrationCues ?? const <ContentAudioCue>[],
+        fallbackText,
+      );
+
+  Future<void> replayLessonInstruction({required String fallbackText}) =>
+      _replayLessonSceneCues(
+        _lesson?.scene?.instructionCues ?? const <ContentAudioCue>[],
+        fallbackText,
+      );
+
+  Future<void> _replayLessonSceneCues(
+    List<ContentAudioCue> cues,
+    String fallbackText,
+  ) => cues.isEmpty
+      ? courseAudio.speakText(fallbackText)
+      : courseAudio.play(
+          CourseAudioConfiguration(start: cues),
+          CourseAudioEvent.start,
+        );
+
   Future<void> replayModuleEvent() {
     final lineCues =
         postSceneIllustration?.lines
@@ -694,14 +774,20 @@ final class CourseJourneyEngine extends ChangeNotifier {
     final event = correct
         ? CourseAudioEvent.correctInput
         : CourseAudioEvent.incorrectInput;
+    final lastInput = session.lastInput ?? '';
+    final inputCue = correct
+        ? course.audioResources['tecla-${lastInput.toLowerCase()}']
+        : null;
     final cues = <ContentAudioCue>[
       ...configuration?.cuesFor(event) ?? const <ContentAudioCue>[],
       if (correct)
-        ContentAudioCue(
-          id: 'key-echo',
-          type: ContentAudioCueType.speech,
-          text: _spokenKey(session.lastInput ?? ''),
-        ),
+        inputCue?.type == ContentAudioCueType.a11y
+            ? inputCue!
+            : ContentAudioCue(
+                id: 'key-echo',
+                type: ContentAudioCueType.speech,
+                text: _spokenKey(lastInput),
+              ),
       if (!correct &&
           session.consecutiveErrors == course.practice.excessiveErrorsThreshold)
         ...course.practice.excessiveErrorsCues,
@@ -850,7 +936,16 @@ final class CourseJourneyEngine extends ChangeNotifier {
                   .map((rune) => _spokenKey(String.fromCharCode(rune)))
                   .join(', ')
             : exercise.expectedInput!;
-        await courseAudio.speakText('${exercise.prompt} $input');
+        final cueIds = [
+          'exercicio-instrucao-geral',
+          for (final rune in exercise.expectedInput!.runes)
+            'tecla-${String.fromCharCode(rune).toLowerCase()}',
+          'exercicio-navegacao',
+        ];
+        await narrateAccessibilityCues(
+          cueIds,
+          fallbackText: '${exercise.prompt} $input',
+        );
       }
     } else {
       await courseAudio.play(currentAudioConfiguration, CourseAudioEvent.start);
@@ -878,3 +973,6 @@ String _spokenKey(String key) => key == ' '
     : key.toLowerCase() == 'ç'
     ? 'cê-cedilha'
     : key;
+
+String _normalizeAccessibilityText(String text) =>
+    text.toLowerCase().replaceAll(RegExp(r'[^a-z0-9]'), '');

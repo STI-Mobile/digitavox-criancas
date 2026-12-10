@@ -157,7 +157,7 @@ final class _CourseJourneyScreenState extends State<CourseJourneyScreen> {
     builder: (context, _) => KeyboardNavigation(
       key: ValueKey('keyboard-${widget.engine.locationKey}'),
       onNavigate: () => unawaited(widget.engine.stopNarration()),
-      onAnnounce: widget.engine.courseAudio.speakText,
+      onAnnounce: widget.engine.narrateAccessibilityText,
       child: Focus(
         canRequestFocus: false,
         onKeyEvent: _handleKeyEvent,
@@ -219,7 +219,7 @@ final class _CourseJourneyScreenState extends State<CourseJourneyScreen> {
                         DvxThemeSelector(
                           preference: preference,
                           onSelected: _selectTheme,
-                          onAnnounce: widget.engine.courseAudio.speakText,
+                          onAnnounce: widget.engine.narrateAccessibilityText,
                         ),
                       ],
                 body: Builder(

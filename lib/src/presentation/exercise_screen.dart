@@ -48,28 +48,33 @@ final class _ExerciseScreenState extends State<ExerciseScreen>
   var _wasInterrupted = false;
   var _showingPauseDialog = false;
   var _pauseHelpExpanded = false;
+  var _pauseFocusAnnouncementGeneration = 0;
 
-  List<({String key, String description, String? action})>
+  List<({String key, String description, String? action, String? cueId})>
   get _pauseHelpShortcuts => [
     (
       key: 'Seta para baixo',
       description: 'próxima letra e dedo',
       action: 'nextKey',
+      cueId: 'atalho-seta-baixo',
     ),
     (
       key: 'Seta para cima',
       description: 'repetir o exercício',
       action: 'repeatExercise',
+      cueId: 'atalho-seta-cima',
     ),
     (
       key: 'Seta para direita',
       description: 'informar o restante',
       action: 'remaining',
+      cueId: 'atalho-seta-direita',
     ),
     (
       key: 'Seta para esquerda',
       description: 'repetição atual',
       action: 'repetition',
+      cueId: 'atalho-seta-esquerda',
     ),
     for (final entry in _shortcutActions.entries)
       (
@@ -78,31 +83,56 @@ final class _ExerciseScreenState extends State<ExerciseScreen>
             ? 'retomar a prática'
             : _shortcutDescriptions[entry.value] ?? entry.value,
         action: entry.key == 'F1' ? 'resume' : entry.value,
+        cueId: 'atalho-${entry.key.toLowerCase()}',
       ),
-    (key: 'Tab', description: 'acessar os controles', action: null),
-    (key: 'Shift + Tab', description: 'controle anterior', action: null),
+    (
+      key: 'Tab',
+      description: 'acessar os controles',
+      action: null,
+      cueId: 'atalho-tab',
+    ),
+    (
+      key: 'Shift + Tab',
+      description: 'controle anterior',
+      action: null,
+      cueId: null,
+    ),
     (
       key: 'Setas nos controles',
       description: 'navegar entre os controles',
       action: null,
+      cueId: null,
     ),
     (
       key: 'Enter ou espaço',
       description: 'acionar o controle selecionado',
       action: null,
+      cueId: null,
     ),
-    (key: 'Escape', description: 'retomar a prática', action: 'resume'),
+    (
+      key: 'Escape',
+      description: 'retomar a prática',
+      action: 'resume',
+      cueId: null,
+    ),
   ];
 
-  List<({FocusNode node, String label})> get _pauseDialogFocusOrder => [
+  List<({FocusNode node, String label, String? cueId})>
+  get _pauseDialogFocusOrder => [
     if (_pauseHelpExpanded)
       for (final (index, shortcut) in _pauseHelpShortcuts.indexed)
         (
           node: _pauseShortcutFocusNodes[index],
           label: '${shortcut.key}: ${shortcut.description}',
+          cueId: shortcut.cueId,
         ),
-    if (!_pauseHelpExpanded) (node: _pauseHelpFocusNode, label: 'Abrir Ajuda'),
-    (node: _pauseResumeFocusNode, label: 'Retomar a prática'),
+    if (!_pauseHelpExpanded)
+      (node: _pauseHelpFocusNode, label: 'Abrir Ajuda', cueId: 'ajuda-f1'),
+    (
+      node: _pauseResumeFocusNode,
+      label: 'Retomar a prática',
+      cueId: 'btn-retomar-pratica',
+    ),
   ];
 
   @override
@@ -117,6 +147,14 @@ final class _ExerciseScreenState extends State<ExerciseScreen>
       for (final shortcut in _pauseHelpShortcuts)
         FocusNode(debugLabel: 'atalho ${shortcut.key}'),
     ];
+    for (final (index, focusNode) in _pauseShortcutFocusNodes.indexed) {
+      focusNode.addListener(() {
+        final generation = ++_pauseFocusAnnouncementGeneration;
+        if (focusNode.hasPrimaryFocus) {
+          unawaited(_narratePauseShortcutFocus(index, generation));
+        }
+      });
+    }
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       _keyboardFocusNode.requestFocus();
@@ -307,11 +345,16 @@ final class _ExerciseScreenState extends State<ExerciseScreen>
       );
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted && _showingPauseDialog) {
-          unawaited(widget.engine.courseAudio.speakText(_pauseInstruction));
+          unawaited(
+            widget.engine.narrateAccessibilityCues([
+              'exercicio-pratica-pausada',
+            ], fallbackText: _pauseInstruction),
+          );
         }
       });
       await dialog;
     } finally {
+      _pauseFocusAnnouncementGeneration++;
       _showingPauseDialog = false;
       _pauseHelpExpanded = false;
     }
@@ -319,7 +362,7 @@ final class _ExerciseScreenState extends State<ExerciseScreen>
 
   Widget _pauseHelpButton(
     BuildContext context,
-    ({String key, String description, String? action}) shortcut,
+    ({String key, String description, String? action, String? cueId}) shortcut,
     FocusNode focusNode,
   ) {
     final arrowIcon = switch (shortcut.key) {
@@ -359,10 +402,17 @@ final class _ExerciseScreenState extends State<ExerciseScreen>
   }
 
   void _resumePractice() {
+    _pauseFocusAnnouncementGeneration++;
     widget.engine.resumePractice();
     Navigator.of(context, rootNavigator: true).pop();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) _keyboardFocusNode.requestFocus();
+      if (!mounted) return;
+      _keyboardFocusNode.requestFocus();
+      unawaited(
+        widget.engine.narrateAccessibilityCues([
+          'ajuda-fechada',
+        ], fallbackText: 'Ajuda fechada. Continue a prática.'),
+      );
     });
   }
 
@@ -408,28 +458,62 @@ final class _ExerciseScreenState extends State<ExerciseScreen>
   }
 
   Future<void> _focusPauseDialogControl(
-    ({FocusNode node, String label}) control,
+    ({FocusNode node, String label, String? cueId}) control,
   ) async {
-    await widget.engine.stopNarration();
+    final isShortcut = _pauseShortcutFocusNodes.contains(control.node);
+    if (!isShortcut) await widget.engine.stopNarration();
     if (!mounted || !_showingPauseDialog) return;
     control.node.requestFocus();
     final focusContext = control.node.context;
     if (focusContext != null && focusContext.mounted) {
       await Scrollable.ensureVisible(focusContext);
     }
-    await widget.engine.courseAudio.speakText(control.label);
+    if (isShortcut) return;
+    if (control.cueId == null) {
+      await widget.engine.narrateAccessibilityText(control.label);
+    } else {
+      await widget.engine.narrateAccessibilityCues([
+        control.cueId!,
+      ], fallbackText: control.label);
+    }
+  }
+
+  Future<void> _narratePauseShortcutFocus(int index, int generation) async {
+    await widget.engine.stopNarration();
+    if (!mounted ||
+        !_showingPauseDialog ||
+        generation != _pauseFocusAnnouncementGeneration ||
+        !_pauseShortcutFocusNodes[index].hasPrimaryFocus) {
+      return;
+    }
+    final shortcut = _pauseHelpShortcuts[index];
+    final fallbackText = '${shortcut.key}: ${shortcut.description}';
+    if (shortcut.cueId == null) {
+      await widget.engine.narrateAccessibilityText(fallbackText);
+    } else {
+      await widget.engine.narrateAccessibilityCues([
+        shortcut.cueId!,
+      ], fallbackText: fallbackText);
+    }
   }
 
   Future<void> _activatePauseHelpShortcut(
-    ({String key, String description, String? action}) shortcut,
+    ({String key, String description, String? action, String? cueId}) shortcut,
   ) async {
+    _pauseFocusAnnouncementGeneration++;
     final action = shortcut.action;
     if (action == 'resume') {
       _resumePractice();
       return;
     }
     if (action == null) {
-      await widget.engine.courseAudio.speakText(shortcut.description);
+      if (shortcut.cueId == null) {
+        await widget.engine.narrateAccessibilityText(shortcut.description);
+      } else {
+        await widget.engine.narrateAccessibilityCues([
+          shortcut.cueId!,
+        ], fallbackText: shortcut.description);
+      }
       return;
     }
     if (action == 'help') {
@@ -494,8 +578,85 @@ final class _ExerciseScreenState extends State<ExerciseScreen>
     });
     final announcement = _viewModel.announcement;
     if (announcement != null) {
-      await widget.engine.courseAudio.speakText(announcement);
+      await _narrateShortcut(shortcut, announcement);
     }
+  }
+
+  Future<void> _narrateShortcut(
+    ExerciseShortcut shortcut,
+    String fallbackText,
+  ) async {
+    if (shortcut == ExerciseShortcut.lessonPresentation) {
+      await widget.engine.replayLessonPresentation(fallbackText: fallbackText);
+      return;
+    }
+    if (shortcut == ExerciseShortcut.lessonInstruction) {
+      await widget.engine.replayLessonInstruction(fallbackText: fallbackText);
+      return;
+    }
+    final cueIds = switch (shortcut) {
+      ExerciseShortcut.nextKey => _nextKeyCueIds(),
+      ExerciseShortcut.remaining ||
+      ExerciseShortcut.spellRemaining => _remainingCueIds(),
+      ExerciseShortcut.repeatExercise => _exerciseCueIds(),
+      ExerciseShortcut.repetition => _repetitionCueIds(),
+      _ => null,
+    };
+    if (cueIds == null || !widget.engine.hasAccessibilityCues(cueIds)) {
+      await widget.engine.narrateAccessibilityText(fallbackText);
+      return;
+    }
+    await widget.engine.narrateAccessibilityCues(
+      cueIds,
+      fallbackText: fallbackText,
+    );
+  }
+
+  List<String>? _nextKeyCueIds() {
+    final key = _viewModel.expectedCharacter;
+    final keyCueIds = _inputCueIds(key);
+    final finger = widget.engine.course.practice.keyFingers[key.toLowerCase()];
+    final fingerCueId = switch (finger) {
+      'dedo indicador esquerdo' => 'ajuda-dedo-indicador-esquerdo',
+      'dedo indicador direito' => 'ajuda-dedo-indicador-direito',
+      _ => null,
+    };
+    if (keyCueIds == null || fingerCueId == null) return null;
+    return ['ajuda-proxima-tecla', ...keyCueIds, 'ajuda-de', fingerCueId];
+  }
+
+  List<String>? _inputCueIds(String input) {
+    final cueIds = <String>[];
+    for (final rune in input.runes) {
+      final cueId = 'tecla-${String.fromCharCode(rune).toLowerCase()}';
+      if (!widget.engine.hasAccessibilityCues([cueId])) return null;
+      cueIds.add(cueId);
+    }
+    return cueIds;
+  }
+
+  List<String>? _remainingCueIds() {
+    final keyCueIds = _inputCueIds(_viewModel.remainingInput);
+    if (keyCueIds == null) return null;
+    return ['ajuda-restante-exercicio', ...keyCueIds];
+  }
+
+  List<String>? _exerciseCueIds() {
+    final keyCueIds = _inputCueIds(_viewModel.exercise.expectedInput!);
+    if (keyCueIds == null) return null;
+    return ['ajuda-exercicio', ...keyCueIds];
+  }
+
+  List<String>? _repetitionCueIds() {
+    final repetition = _viewModel.currentRepetition;
+    final total = _viewModel.totalRepetitions;
+    if (repetition > 15 || total > 15) return null;
+    return [
+      'ajuda-repeticao',
+      'num-${repetition.toString().padLeft(2, '0')}',
+      'ajuda-de',
+      'num-${total.toString().padLeft(2, '0')}',
+    ];
   }
 
   void _pausePractice() {
