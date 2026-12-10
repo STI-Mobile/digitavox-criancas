@@ -1108,7 +1108,7 @@
           "type": "speech",
           "text": "Cadete, que bom ter você a bordo. Eu sou a Comandante Stella, e esta é a Aurora, a nave-escola da Academia Galáctica. A tempestade solar desligou quase tudo aqui dentro. Antes de reativar a nave, você precisa conhecer o console de navegação. Deslize os dedos pela linha do meio do teclado até sentir duas marcas em relevo. Encontrou? São as teclas F e J, os pontos de partida de toda viagem.",
           "speaker": "stella",
-          "pending": true,
+          "asset": "assets/audio/demo/stella/m1c1-stella.wav",
           "fallback": "text"
         },
         {
@@ -1392,6 +1392,414 @@
           "type": "music",
           "asset": "assets/audio/demo/musicas/corrida_A1_calma.mp3",
           "fallback": "silent"
+        },
+        {
+          "id": "btn-continuar",
+          "type": "a11y",
+          "text": "Continuar",
+          "speaker": "zero1",
+          "asset":"assets/audio/a11y/botoes/btn-continuar.wav",
+          "fallback": "text"
+        },
+        {
+          "id": "btn-ouvir-apresentacao",
+          "type": "a11y",
+          "text": "Ouvir Apresentação",
+          "speaker": "zero1",
+          "asset":"assets/audio/a11y/botoes/btn-ouvir-apresentacao.wav",
+          "fallback": "text"
+        },
+        {
+          "id": "btn-parar-audio",
+          "type": "a11y",
+          "text": "Parar áudio",
+          "speaker": "zero1",
+          "asset":"assets/audio/a11y/botoes/btn-parar-audio.wav",
+          "fallback": "text"
+        },
+        {
+          "id": "btn-pausar-pratica",
+          "type": "a11y",
+          "text": "Pausar Prática",
+          "speaker": "zero1",
+          "asset":"assets/audio/a11y/botoes/btn-pausar-pratica.wav",
+          "fallback": "text"
+        },
+        {
+          "id": "btn-voltar-missao",
+          "type": "a11y",
+          "text": "Voltar à missão",
+          "speaker": "zero1",
+          "asset":"assets/audio/a11y/botoes/btn-voltar-missao.wav",
+          "fallback": "text"
+        },
+        {
+          "id": "btn-retomar-pratica",
+          "type": "a11y",
+          "text": "Retomar prática",
+          "speaker": "zero1",
+          "asset":"assets/audio/a11y/botoes/btn-retomar-pratica.wav",
+          "fallback": "text"
+        },
+        {
+          "id": "btn-continuar-fala-zero1",
+          "type": "a11y",
+          "text": "Continua para fala do ZERO-1",
+          "speaker": "zero1",
+          "asset":"assets/audio/a11y/botoes/btn-continuar-fala-zero1.wav",
+          "fallback": "text"
+        },
+        {
+          "id": "exercicio-instrucao-geral",
+          "type": "a11y",
+          "text": "Digite as letras que serão apresentadas no exercício.",
+          "speaker": "zero1",
+          "asset":"assets/audio/a11y/exercicios/exercicio-instrucao-geral.wav",
+          "fallback": "text"
+        },
+        {
+            "id": "tecla-f",
+            "type": "a11y",
+            "text": "F",
+            "speaker": "zero1",
+            "asset":"assets/audio/a11y/teclas/tecla-f.wav",
+            "fallback": "text"
+        },
+        {
+            "id": "tecla-j",
+            "type": "a11y",
+            "text": "J",
+            "speaker": "zero1",
+            "asset":"assets/audio/a11y/teclas/tecla-j.wav",
+            "fallback": "text"
+        },
+        {
+            "id": "exercicio-navegacao",
+            "type": "a11y",
+            "text": "Use Tab ou as setas do teclado para navegar pela tela. Tecle Espaço ou Enter para confirmar.",
+            "speaker": "zero1",
+            "asset":"assets/audio/a11y/exercicios/exercicio-navegacao.wav",
+            "fallback": "text"
+        },
+        {
+            "id": "exercicio-pratica-pausada",
+            "type": "a11y",
+            "text": "Prática pausada. Retome a prática para digitar novamente.",
+            "speaker": "zero1",
+            "asset":"assets/audio/a11y/exercicios/exercicio-pratica-pausada.wav",
+            "fallback": "text"
+        },
+        {
+            "id": "ajuda-f1",
+            "type": "a11y",
+            "text": "Ajuda F1",
+            "speaker": "zero1",
+            "asset":"assets/audio/a11y/ajudas/ajuda-f1.wav",
+            "fallback": "text"
+        },
+        {
+          "id": "ajuda-fechada",
+          "type": "a11y",
+          "text": "Ajuda fechada. Continue a prática.",
+          "speaker": "zero1",
+          "asset":"assets/audio/a11y/ajudas/ajuda-fechada.wav",
+          "fallback": "text"
+        },
+        {
+          "id": "ajuda-restante-exercicio",
+          "type": "a11y",
+          "text": "Restante do exercício",
+          "speaker": "zero1",
+          "asset":"assets/audio/a11y/ajudas/ajuda-restante-exercicio.wav",
+          "fallback": "text"
+        },
+        {
+          "id": "ajuda-exercicio",
+          "type": "a11y",
+          "text": "Exercício",
+          "speaker": "zero1",
+          "asset":"assets/audio/a11y/ajudas/ajuda-exercicio.wav",
+          "fallback": "text"
+        },
+        {
+          "id": "ajuda-repeticao",
+          "type": "a11y",
+          "text": "Repetição",
+          "speaker": "zero1",
+          "asset":"assets/audio/a11y/ajudas/ajuda-repeticao.wav",
+          "fallback": "text"
+        },
+        {
+          "id": "num-01",
+          "type": "a11y",
+          "text": "Um",
+          "speaker": "zero1",
+          "asset":"assets/audio/a11y/numeros/num-01.wav",
+          "fallback": "text"
+        },
+        {
+          "id": "num-02",
+          "type": "a11y",
+          "text": "Dois",
+          "speaker": "zero1",
+          "asset":"assets/audio/a11y/numeros/num-02.wav",
+          "fallback": "text"
+        },
+        {
+          "id": "num-03",
+          "type": "a11y",
+          "text": "Três",
+          "speaker": "zero1",
+          "asset":"assets/audio/a11y/numeros/num-03.wav",
+          "fallback": "text"
+        },
+        {
+          "id": "num-04",
+          "type": "a11y",
+          "text": "Quatro",
+          "speaker": "zero1",
+          "asset":"assets/audio/a11y/numeros/num-04.wav",
+          "fallback": "text"
+        },
+        {
+          "id": "num-05",
+          "type": "a11y",
+          "text": "Cinco",
+          "speaker": "zero1",
+          "asset":"assets/audio/a11y/numeros/num-05.wav",
+          "fallback": "text"
+        },
+        {
+          "id": "num-06",
+          "type": "a11y",
+          "text": "Seis",
+          "speaker": "zero1",
+          "asset":"assets/audio/a11y/numeros/num-06.wav",
+          "fallback": "text"
+        },
+        {
+          "id": "num-07",
+          "type": "a11y",
+          "text": "Sete",
+          "speaker": "zero1",
+          "asset":"assets/audio/a11y/numeros/num-07.wav",
+          "fallback": "text"
+        },
+        {
+          "id": "num-08",
+          "type": "a11y",
+          "text": "Oito",
+          "speaker": "zero1",
+          "asset":"assets/audio/a11y/numeros/num-08.wav",
+          "fallback": "text"
+        },
+        {
+          "id": "num-09",
+          "type": "a11y",
+          "text": "Nove",
+          "speaker": "zero1",
+          "asset":"assets/audio/a11y/numeros/num-09.wav",
+          "fallback": "text"
+        },
+        {
+          "id": "num-10",
+          "type": "a11y",
+          "text": "Dez",
+          "speaker": "zero1",
+          "asset":"assets/audio/a11y/numeros/num-10.wav",
+          "fallback": "text"
+        },
+        {
+          "id": "num-11",
+          "type": "a11y",
+          "text": "Onze",
+          "speaker": "zero1",
+          "asset":"assets/audio/a11y/numeros/num-11.wav",
+          "fallback": "text"
+        },
+        {
+          "id": "num-12",
+          "type": "a11y",
+          "text": "Doze",
+          "speaker": "zero1",
+          "asset":"assets/audio/a11y/numeros/num-12.wav",
+          "fallback": "text"
+        },
+        {
+          "id": "num-13",
+          "type": "a11y",
+          "text": "Treze",
+          "speaker": "zero1",
+          "asset":"assets/audio/a11y/numeros/num-13.wav",
+          "fallback": "text"
+        },
+        {
+          "id": "num-14",
+          "type": "a11y",
+          "text": "Quatorze",
+          "speaker": "zero1",
+          "asset":"assets/audio/a11y/numeros/num-14.wav",
+          "fallback": "text"
+        },
+        {
+          "id": "num-15",
+          "type": "a11y",
+          "text": "Quinze",
+          "speaker": "zero1",
+          "asset":"assets/audio/a11y/numeros/num-15.wav",
+          "fallback": "text"
+        },
+        {
+          "id": "ajuda-de",
+          "type": "a11y",
+          "text": "de",
+          "speaker": "zero1",
+          "asset":"assets/audio/a11y/ajudas/ajuda-de.wav",
+          "fallback": "text"
+        },
+        {
+          "id": "ajuda-proxima-tecla",
+          "type": "a11y",
+          "text": "Próxima tecla",
+          "speaker": "zero1",
+          "asset":"assets/audio/a11y/ajudas/ajuda-proxima-tecla.wav",
+          "fallback": "text"
+        },
+        {
+          "id": "ajuda-dedo-indicador-esquerdo",
+          "type": "a11y",
+          "text": "dedo indicador esquerdo",
+          "speaker": "zero1",
+          "asset":"assets/audio/a11y/ajudas/ajuda-dedo-indicador-esquerdo.wav",
+          "fallback": "text"
+        },
+        {
+          "id": "ajuda-dedo-indicador-direito",
+          "type": "a11y",
+          "text": "dedo indicador direitoa",
+          "speaker": "zero1",
+          "asset":"assets/audio/a11y/ajudas/ajuda-dedo-indicador-direito.wav",
+          "fallback": "text"
+        },
+        {
+          "id": "atalho-f1",
+          "type": "a11y",
+          "text": "F1 abre ou fecha esta ajuda",
+          "speaker": "zero1",
+          "asset":"assets/audio/a11y/atalhos/atalho-f1.wav",
+          "fallback": "text"
+        },
+        {
+          "id": "atalho-f2",
+          "type": "a11y",
+          "text": "F2 próxima letra e dedo",
+          "speaker": "zero1",
+          "asset":"assets/audio/a11y/atalhos/atalho-f2.wav",
+          "fallback": "text"
+        },
+        {
+          "id": "atalho-f3",
+          "type": "a11y",
+          "text": "F3 soletra o restante",
+          "speaker": "zero1",
+          "asset":"assets/audio/a11y/atalhos/atalho-f3.wav",
+          "fallback": "text"
+        },
+        {
+          "id": "atalho-f4",
+          "type": "a11y",
+          "text": "F4 fala o restante",
+          "speaker": "zero1",
+          "asset":"assets/audio/a11y/atalhos/atalho-f4.wav",
+          "fallback": "text"
+        },
+        {
+          "id": "atalho-f5",
+          "type": "a11y",
+          "text": "F5 repete a apresentação da missão",
+          "speaker": "zero1",
+          "asset":"assets/audio/a11y/atalhos/atalho-f5.wav",
+          "fallback": "text"
+        },
+        {
+          "id": "atalho-f6",
+          "type": "a11y",
+          "text": "F6 Repete a instrução da missão",
+          "speaker": "zero1",
+          "asset":"assets/audio/a11y/atalhos/atalho-f6.wav",
+          "fallback": "text"
+        },
+        {
+          "id": "atalho-f7",
+          "type": "a11y",
+          "text": "F7 fala novamente o exercício",
+          "speaker": "zero1",
+          "asset":"assets/audio/a11y/atalhos/atalho-f7.wav",
+          "fallback": "text"
+        },
+        {
+          "id": "atalho-f8",
+          "type": "a11y",
+          "text": "F8 fala a hora atual",
+          "speaker": "zero1",
+          "asset":"assets/audio/a11y/atalhos/atalho-f8.wav",
+          "fallback": "text"
+        },
+        {
+          "id": "atalho-f9",
+          "type": "a11y",
+          "text": "F9 tempo e percentual de acertos",
+          "speaker": "zero1",
+          "asset":"assets/audio/a11y/atalhos/atalho-f9.wav",
+          "fallback": "text"
+        },
+        {
+          "id": "atalho-seta-baixo",
+          "type": "a11y",
+          "text": "Seta para baixo: próxima letra e dedo",
+          "speaker": "zero1",
+          "asset":"assets/audio/a11y/atalhos/atalho-seta-baixo.wav",
+          "fallback": "text"
+        },
+        {
+          "id": "atalho-seta-cima",
+          "type": "a11y",
+          "text": "Seta para cima: fala novamente o exercício",
+          "speaker": "zero1",
+          "asset":"assets/audio/a11y/atalhos/atalho-seta-cima.wav",
+          "fallback": "text"
+        },
+        {
+          "id": "atalho-seta-esquerda",
+          "type": "a11y",
+          "text": "Seta para esquerda: repetição atual",
+          "speaker": "zero1",
+          "asset":"assets/audio/a11y/atalhos/atalho-seta-esquerda.wav",
+          "fallback": "text"
+        },
+        {
+          "id": "atalho-seta-direita",
+          "type": "a11y",
+          "text": "Seta para direita: fala o restante do exercício",
+          "speaker": "zero1",
+          "asset":"assets/audio/a11y/atalhos/atalho-seta-direita.wav",
+          "fallback": "text"
+        },
+        {
+          "id": "atalho-tab",
+          "type": "a11y",
+          "text": "Tab: acessa os controles",
+          "speaker": "zero1",
+          "asset":"assets/audio/a11y/atalhos/atalho-tab.wav",
+          "fallback": "text"
+        },
+        {
+          "id": "atalho-escape",
+          "type": "a11y",
+          "text": "Escape: sai da prática e volta à missão",
+          "speaker": "zero1",
+          "asset":"assets/audio/a11y/atalhos/atalho-escape.wav",
+          "fallback": "text"
         }
       ]
     }
