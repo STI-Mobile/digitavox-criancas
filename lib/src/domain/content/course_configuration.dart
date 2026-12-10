@@ -292,6 +292,38 @@ Map<String, Object?> _upgradeSchema4Course(Map<String, Object?> json) {
     );
   }
 
+  List<Map<String, Object?>> sceneLines(List<String> cueIds, Object? fallback) {
+    final lines = <Map<String, Object?>>[];
+    if (cueIds.isEmpty) return lines;
+    var characterId = sceneCharacter(cueIds, fallback);
+
+    for (final id in cueIds) {
+      final resource = resources[id];
+      final speaker = resource?['speaker'];
+      if (resource?['type'] == 'speech' &&
+          speaker is String &&
+          speaker.trim().isNotEmpty &&
+          speaker != characterId) {
+        characterId = speaker;
+        lines.add(<String, Object?>{
+          'characterId': characterId,
+          'audioCueIds': <String>[id],
+        });
+      } else {
+        if (lines.isEmpty || lines.last['characterId'] != characterId) {
+          lines.add(<String, Object?>{
+            'characterId': characterId,
+            'audioCueIds': <String>[id],
+          });
+        } else {
+          (lines.last['audioCueIds'] as List<String>).add(id);
+        }
+      }
+    }
+
+    return lines;
+  }
+
   Map<String, Object?>? scene(Object? raw) {
     if (raw == null) return null;
     if (raw is! Map<String, Object?>) {
@@ -311,18 +343,24 @@ Map<String, Object?> _upgradeSchema4Course(Map<String, Object?> json) {
       );
     }
     final instructionIds = _optionalTextList(raw, 'instructionCueIds');
+    for (final id in instructionIds) {
+      final resource = resources[id];
+      if (resource == null) {
+        throw CourseContentFormatException(
+          'Recurso de áudio desconhecido em instructionCueIds: $id.',
+        );
+      }
+      if (resource['type'] != 'speech') {
+        throw CourseContentFormatException(
+          'instructionCueIds aceita apenas falas: $id não é speech.',
+        );
+      }
+    }
     return {
       'illustrationId': ?raw['illustrationId'],
       'lines': [
-        {
-          'characterId': sceneCharacter(narrationIds, raw['characterId']),
-          'audioCueIds': narrationIds,
-        },
-        if (instructionIds.isNotEmpty)
-          {
-            'characterId': sceneCharacter(instructionIds, raw['characterId']),
-            'audioCueIds': instructionIds,
-          },
+        ...sceneLines(narrationIds, raw['characterId']),
+        ...sceneLines(instructionIds, raw['characterId']),
       ],
     };
   }
@@ -732,12 +770,11 @@ Map<String, Object?> _prepareSchema5Course(
     'remaining',
     'repeatExercise',
     'lessonPresentation',
-    'lessonInstruction',
     'currentTime',
     'statistics',
   };
   for (final entry in shortcuts.entries) {
-    if (!RegExp(r'^F[1-9]$').hasMatch(entry.key) ||
+    if (!RegExp(r'^F[1-8]$').hasMatch(entry.key) ||
         !commands.contains(entry.value)) {
       throw CourseContentFormatException(
         'Atalho não suportado: ${entry.key}: ${entry.value}.',

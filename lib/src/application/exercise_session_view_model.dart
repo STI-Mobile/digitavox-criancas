@@ -20,7 +20,6 @@ enum ExerciseShortcut {
   remaining,
   repeatExercise,
   lessonPresentation,
-  lessonInstruction,
   currentTime,
   statistics,
 }
@@ -290,7 +289,6 @@ final class ExerciseSessionViewModel extends ChangeNotifier {
   Future<void> handleShortcut(
     ExerciseShortcut shortcut, {
     String? lessonPresentation,
-    String? lessonInstruction,
   }) async {
     if (_isDisposed) return;
     switch (shortcut) {
@@ -324,10 +322,6 @@ final class ExerciseSessionViewModel extends ChangeNotifier {
         _announcement = lessonPresentation?.trim().isNotEmpty == true
             ? lessonPresentation
             : 'Esta missão não possui apresentação adicional.';
-      case ExerciseShortcut.lessonInstruction:
-        _announcement = lessonInstruction?.trim().isNotEmpty == true
-            ? lessonInstruction
-            : exercise.prompt;
       case ExerciseShortcut.currentTime:
         final current = _now();
         _announcement =

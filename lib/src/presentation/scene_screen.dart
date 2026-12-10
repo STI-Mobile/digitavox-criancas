@@ -87,12 +87,7 @@ final class _SceneScreenState extends State<SceneScreen> {
     final line = _currentLine;
     final illustration = widget.illustration;
     final illustrationLine = illustration?.lines
-        .where(
-          (item) =>
-              item.id == line.illustrationLineId ||
-              (line.illustrationLineId == null &&
-                  item.characterId == line.character.id),
-        )
+        .where((item) => item.id == line.illustrationLineId)
         .firstOrNull;
     final imageAsset = illustrationLine?.imageAsset ?? illustration?.imageAsset;
     final imageDescription =

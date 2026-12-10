@@ -68,11 +68,10 @@ final class _CourseJourneyScreenState extends State<CourseJourneyScreen> {
         .where((character) => character.id == (speaker ?? fallbackCharacterId))
         .firstOrNull;
     if (character == null) return null;
-
     return CharacterLine(
       character: character,
       text: text,
-      cues: cues,
+      cues: speechCues,
       illustrationLineId: illustrationLineId,
     );
   }
@@ -85,11 +84,7 @@ final class _CourseJourneyScreenState extends State<CourseJourneyScreen> {
     final lines = <CharacterLine>[];
     for (var index = 0; index < scene.lines.length; index++) {
       final sceneLine = scene.lines[index];
-      final illustrationLine = _illustrationLineFor(
-        illustration,
-        index,
-        sceneLine.characterId,
-      );
+      final illustrationLine = _illustrationLineFor(illustration, index);
       final line = _characterLineFor(
         sceneLine.text.isEmpty
             ? illustrationLine?.imageDescription ?? ''
@@ -106,16 +101,11 @@ final class _CourseJourneyScreenState extends State<CourseJourneyScreen> {
   CourseIllustrationLine? _illustrationLineFor(
     CourseIllustration? illustration,
     int index,
-    String? characterId,
   ) {
-    if (illustration == null) return null;
-    if (index < illustration.lines.length &&
-        illustration.lines[index].characterId == characterId) {
-      return illustration.lines[index];
+    if (illustration == null || index >= illustration.lines.length) {
+      return null;
     }
-    return illustration.lines
-        .where((line) => line.characterId == characterId)
-        .firstOrNull;
+    return illustration.lines[index];
   }
 
   List<CharacterLine> _postSceneCharacterLinesFor(
@@ -126,11 +116,7 @@ final class _CourseJourneyScreenState extends State<CourseJourneyScreen> {
     final lines = <CharacterLine>[];
     for (var index = 0; index < postScene.lines.length; index++) {
       final sceneLine = postScene.lines[index];
-      final illustrationLine = _illustrationLineFor(
-        illustration,
-        index,
-        sceneLine.characterId,
-      );
+      final illustrationLine = _illustrationLineFor(illustration, index);
       final line = _characterLineFor(
         sceneLine.text.isEmpty
             ? illustrationLine?.imageDescription ??

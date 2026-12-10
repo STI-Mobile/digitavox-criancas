@@ -32,7 +32,6 @@ final class _ExerciseScreenState extends State<ExerciseScreen>
     'remaining': 'informar o restante',
     'repeatExercise': 'repetir o exercício',
     'lessonPresentation': 'apresentação da missão',
-    'lessonInstruction': 'instrução da missão',
     'currentTime': 'hora atual',
     'statistics': 'tempo e percentual de acertos',
     'accuracy': 'percentual de acertos',
@@ -482,7 +481,6 @@ final class _ExerciseScreenState extends State<ExerciseScreen>
     await _viewModel.handleShortcut(
       shortcut,
       lessonPresentation: widget.engine.lesson?.scene?.text,
-      lessonInstruction: _viewModel.exercise.prompt,
     );
     if (!mounted) return;
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -514,11 +512,10 @@ final class _ExerciseScreenState extends State<ExerciseScreen>
           'F2': 'nextKey',
           'F3': 'spellRemaining',
           'F4': 'remaining',
-          'F5': 'lessonInstruction',
-          'F6': 'lessonPresentation',
-          'F7': 'repeatExercise',
-          'F8': 'currentTime',
-          'F9': 'statistics',
+          'F5': 'lessonPresentation',
+          'F6': 'repeatExercise',
+          'F7': 'currentTime',
+          'F8': 'statistics',
         }
       : widget.engine.course.practice.shortcuts;
 
@@ -540,7 +537,6 @@ final class _ExerciseScreenState extends State<ExerciseScreen>
       LogicalKeyboardKey.f6: 'F6',
       LogicalKeyboardKey.f7: 'F7',
       LogicalKeyboardKey.f8: 'F8',
-      LogicalKeyboardKey.f9: 'F9',
     };
     final functionKey = functionKeys[key];
     if (functionKey != null) {
@@ -562,9 +558,6 @@ final class _ExerciseScreenState extends State<ExerciseScreen>
       return control
           ? ExerciseShortcut.lessonPresentation
           : ExerciseShortcut.repeatExercise;
-    }
-    if (key == LogicalKeyboardKey.arrowDown && control) {
-      return ExerciseShortcut.lessonInstruction;
     }
     if (key == LogicalKeyboardKey.arrowLeft) {
       return control ? ExerciseShortcut.accuracy : ExerciseShortcut.repetition;
