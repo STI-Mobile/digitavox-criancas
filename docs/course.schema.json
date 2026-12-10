@@ -931,13 +931,12 @@
               "remaining",
               "repeatExercise",
               "lessonPresentation",
-              "lessonInstruction",
               "currentTime",
               "statistics"
             ]
           },
           "propertyNames": {
-            "pattern": "^F[1-9]$"
+            "pattern": "^F[1-8]$"
           }
         },
         "helpCueIds": {

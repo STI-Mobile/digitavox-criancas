@@ -115,7 +115,7 @@ Caracteres são contados por Unicode runes. A fórmula é independente dos separ
 
 O relógio começa na primeira entrada da prática. Pausa e ajuda suspendem contagem e entrada. `ExerciseSessionViewModel.pause()`/`resume()` e `CourseJourneyEngine.pausePractice()`/`resumePractice()` preservam a posição somente na sessão em memória. Ao expirar o limite, a tentativa termina sem aprovação e oferece nova prática com linguagem encorajadora; acertos parciais não concedem estrelas.
 
-F1 pausa a prática e abre o diálogo de pausa com os atalhos; F2 informa próxima tecla e dedo; F3 soletra o restante; F4 informa o restante; F7 repete o exercício. No catálogo atual, F5 repete a apresentação e F6 as instruções; F8 informa a hora e F9 consulta estatísticas. A aplicação só aceita os nomes de comandos conhecidos de F1 a F9. Escape cancela a prática e retorna à missão; o botão **Pausar** abre o mesmo diálogo. Tab e os controles nativos mantêm a navegação de interface.
+F1 pausa a prática e abre o diálogo de pausa com os atalhos; F2 informa próxima tecla e dedo; F3 soletra o restante; F4 informa o restante; F5 repete a apresentação; F6 repete o exercício; F7 informa a hora; F8 consulta estatísticas. A aplicação só aceita os nomes de comandos conhecidos em F1–F8. Escape cancela a prática e retorna à missão; o botão **Pausar** abre o mesmo diálogo. Tab e os controles nativos mantêm a navegação de interface.
 
 ## Aprovação, estrelas e diário
 

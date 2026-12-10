@@ -44,13 +44,13 @@ Recursos ainda não produzidos declaram `pending: true` e não apontam para um a
 
 O fallback de erro é útil à prática sem visão, mas continua acompanhado por feedback textual e semântico. Volume/silenciamento do sistema e reprodução física exigem verificação no dispositivo. Música/aliens/sensores não recebem esse clique técnico como substituição.
 
-Ao incorporar mídia pronta, remover o estado pendente e incluir um asset real em `assets/audio/`, declarado no bundle. Atualmente, há gravações WAV para `m1c0-stella`, `m1c0-zero1`, `m1c1-zero1`, `stella-1estrela` e `zero1-ajuda-erros`, nos diretórios de Stella e ZERO-1 em `assets/audio/demo/`. `m1c1-stella` e as demais mídias continuam pendentes; não há gravação pronta para essa fala da primeira missão. Os textos canônicos das falas gravadas foram ajustados à interpretação, incluindo pausas e a pronúncia “Zero Um”; o texto continua disponível para acessibilidade e como fallback se a reprodução do asset falhar. O catálogo não implementa players. O conteúdo não pode injetar caminhos fora da raiz permitida nem código executável.
+Ao incorporar mídia pronta, remover o estado pendente e incluir um asset real em `assets/audio/`, declarado no bundle. Há gravações WAV para `m1c0-stella`, `m1c0-zero1`, `m1c1-zero1`, `stella-1estrela` e `zero1-ajuda-erros`, nos diretórios de Stella e ZERO-1 em `assets/audio/demo/`. O asset `m1c0-zero1` diz que a repetição é F7; o catálogo atualizado usa F6 e mantém o texto canônico como fallback. `m1c1-stella` e as demais mídias continuam pendentes; não há gravação pronta para essa fala da primeira missão. Os textos canônicos das falas gravadas foram ajustados à interpretação, incluindo pausas e a pronúncia “Zero Um”; o texto continua disponível para acessibilidade e como fallback se a reprodução do asset falhar. O catálogo não implementa players. O conteúdo não pode injetar caminhos fora da raiz permitida nem código executável.
 
 `CourseAudioOrchestrator.resolve` converte recursos em `SpeechCue`, `SfxCue`, `MusicCue` ou `ClickCue` técnico autorizado. Se um evento de input não possui configuração alguma, o fallback genérico do orquestrador permanece disponível. Um recurso declarado com `silent` é uma escolha explícita e não deve cair nesse fallback por ter sido filtrado. Lista de reprodução vazia não impede a ação pedagógica.
 
 ## Ajuda, resultado e cerimônia
 
-A sessão produz o estado da tecla, posição, excesso de erros e estatísticas. O engine usa `practice.helpCues` e `excessiveErrorsCues` para ajuda canônica. No módulo, o limiar é três erros consecutivos e F7 repete o exercício. Não usar falas desatualizadas de quatro erros ou F5 como repetição.
+A sessão produz o estado da tecla, posição, excesso de erros e estatísticas. O engine usa `practice.helpCues` e `excessiveErrorsCues` para ajuda canônica. No módulo, o limiar é três erros consecutivos e F6 repete o exercício. Não usar falas desatualizadas de quatro erros ou F5 como repetição.
 
 Ao concluir uma missão aprovada, o engine executa o efeito `lesson.audioGuidance.completed`, a fala da faixa de estrelas e a abertura de ZERO-1 seguida das medições reais. As faixas são inclusivas em 95% e 100%; as estatísticas não reutilizam uma frase narrativa independente no widget. O resultado visual permanece curto e permite abrir/ouvir o Diário de bordo.
 
@@ -77,7 +77,7 @@ Em iPhone e Android com teclado físico, e depois com VoiceOver/TalkBack ativos:
 1. Abrir perfil e curso; ouvir a apresentação, alcançar a missão e começar a prática.
 2. Confirmar que narrativa de Stella e instruções de ZERO-1 seguem o conteúdo e que texto equivalente está disponível.
 3. Digitar acertos e erros; ouvir eco de tecla e o sinal técnico de erro. Após três erros, ouvir convite à ajuda sem bloqueio.
-4. Abrir ajuda, conferir pausa e usar F2/F3/F4/F7; fechar e continuar da mesma posição.
+4. Abrir ajuda, conferir pausa e usar F2/F3/F4/F6; fechar e continuar da mesma posição.
 5. Pausar, retomar, sair por Escape e reabrir; conferir distinção entre pausa em memória e reinício da atividade após saída.
 6. Concluir missão, conferir fronteiras de estrelas e abrir/ouvir o diário sem falas concorrentes.
 7. Navegar rapidamente durante fala e mudar lifecycle; confirmar ausência de áudio obsoleto.

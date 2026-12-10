@@ -51,7 +51,7 @@ A implementação em memória serve a testes sem requisito de durabilidade. Test
 
 Testes de widget cobrem rótulos/estados de missões, ausência da imagem/texto longo da introdução durante prática, resultado sem a moldura antiga de exercício, abertura do Diário de bordo, navegação de volta, focos de entrada/continuação, ajuda, atalhos declarados e pausa. Texto em escala 2, tela estreita e tema de alto contraste verificam layout e acesso às ações.
 
-A navegação por setas/Tab percorre ações habilitadas de forma previsível e traz a seleção para a área visível. Enter/espaço dos menus não contam como digitação. F7 repete o exercício conforme o curso; Escape sai e volta à missão. A ajuda interrompe o relógio e não perde posição. Confirme retorno de foco ao fechar ajuda/diário e destino após conclusão.
+A navegação por setas/Tab percorre ações habilitadas de forma previsível e traz a seleção para a área visível. Enter/espaço dos menus não contam como digitação. F6 repete o exercício, F7 informa a hora e F8 abre as estatísticas; Escape sai e volta à missão. A ajuda interrompe o relógio e não perde posição. Confirme retorno de foco ao fechar ajuda/diário e destino após conclusão.
 
 Fakes de `AudioGuidance` verificam cues, referências resolvidas, ordem, cancelamento, falhas e metadata, sem reproduzir som real. A herança de `correctInput`/`incorrectInput` não pode importar `start`/`completed` de ancestrais. Resultado de atividade, resultado de missão e cerimônia têm eventos distintos. O texto dinâmico de estatísticas não deve repetir a abertura canônica de ZERO-1.
 
