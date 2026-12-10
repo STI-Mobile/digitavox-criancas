@@ -433,6 +433,7 @@
         "type": {
           "enum": [
             "speech",
+            "a11y",
             "sfx",
             "music"
           ]
@@ -489,6 +490,49 @@
           "if": {
             "properties": {
               "type": {
+                "const": "a11y"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "required": [
+              "text",
+              "speaker",
+              "fallback"
+            ],
+            "properties": {
+              "fallback": {
+                "const": "text"
+              }
+            },
+            "allOf": [
+              {
+                "if": {
+                  "properties": {
+                    "pending": {
+                      "const": true
+                    }
+                  },
+                  "required": [
+                    "pending"
+                  ]
+                },
+                "else": {
+                  "required": [
+                    "asset"
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
                 "enum": [
                   "sfx",
                   "music"
@@ -538,7 +582,10 @@
                 "if": {
                   "properties": {
                     "type": {
-                      "const": "speech"
+                      "enum": [
+                        "speech",
+                        "a11y"
+                      ]
                     }
                   }
                 },

@@ -59,3 +59,10 @@ flutter:
     - assets/audio/demo/aliens/
     - assets/audio/demo/musicas/
     - assets/audio/demo/sfx/
+    - assets/audio/a11y/
+    - assets/audio/a11y/ajudas/
+    - assets/audio/a11y/atalhos/
+    - assets/audio/a11y/botoes/
+    - assets/audio/a11y/exercicios/
+    - assets/audio/a11y/numeros/
+    - assets/audio/a11y/teclas/

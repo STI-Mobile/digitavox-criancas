@@ -14,6 +14,8 @@ Schema 4 exige escolhas explícitas de prática, estrelas, teclas, vocabulário,
 
 Todo cue de áudio que declara `asset` também declara `fallback`. Falas usam `fallback: "text"` e incluem o texto correspondente para preservá-lo caso o áudio não possa ser reproduzido; SFX e música usam `fallback: "silent"`.
 
+Recursos `type: "a11y"` são falas gravadas para controles e orientações da interface, não falas de personagem. Eles exigem `text`, `speaker`, `asset` e `fallback: "text"`; o coordenador toca o asset e usa o texto apenas se a reprodução falhar.
+
 O catálogo de Exploradores usa schema 4 e mantém `isDemo: false`, conforme a fonte aprovada pelo usuário. Recursos sonoros ainda não produzidos são identificados separadamente por `pending`; esse estado técnico não altera a indicação editorial do curso. As fixtures `demo_course.json`, `integration_demo_course.json` e `docs/examples/journey_course.json` continuam sendo demos técnicas. A composição atual ainda usa `DevelopmentCourseCatalog` com `kDebugMode`, portanto o build release não disponibiliza o catálogo: habilitar a distribuição de cursos é uma decisão de composição separada.
 
 ## Escolhas declaradas pelo curso
