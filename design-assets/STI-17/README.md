@@ -40,7 +40,7 @@ Origem: [STI-17](https://linear.app/acme-mobo/issue/STI-17/produzir-kit-piloto-d
 4. `zero1-ajuda-erros`: "Bip... bip?! Ops... meus parafusos tremeram! Calma, circuitos... calma. Vamos com calma. Continue sem apagar. Se precisar de ajuda... tecle... F1. Bip-bop!"
 5. `stella-1estrela`: "Missão cumprida, cadete. Uma estrela no seu histórico de voo."
 
-**Diferenças em relação ao catálogo:** os itens 1 a 4 diferem do campo `text` atual no JSON. Na gravação, a fala da Stella recebeu pausas e ênfases, e as falas do ZERO-1 receberam o tom cômico definido para o personagem. O item 4 já inclui a troca de "pressione" por "tecle", decidida na revisão do Módulo 1 (STI-27). Para manter legenda e texto alternativo alinhados ao áudio, sugerimos, quando for possível, atualizar o `text` desses quatro recursos com as versões acima. Caso haja alguma restrição técnica, ficamos à disposição para combinar a melhor solução.
+**Diferenças em relação ao catálogo:** os itens 1 a 4 diferem do campo `text` atual no JSON. Na gravação, a fala da Stella recebeu pausas e ênfases, e as falas do ZERO-1 receberam o tom cômico definido para o personagem. O item 2 ainda cita F7 para repetir o exercício; . O item 4 já inclui a troca de "pressione" por "tecle", decidida na revisão do Módulo 1 (STI-27). Para manter legenda e texto alternativo alinhados ao áudio, sugerimos, quando for possível, atualizar o `text` desses quatro recursos com as versões acima. Caso haja alguma restrição técnica, ficamos à disposição para combinar a melhor solução.
 
 **Decisão de personagem:** o ZERO-1 terá sempre tom cômico, de robô simpático e um pouco estranho, que reage aos erros com uma preocupação engraçada e nunca com tom de alarme. Esse padrão vale também para a produção completa (STI-18).
 
@@ -51,7 +51,7 @@ Origem: [STI-17](https://linear.app/acme-mobo/issue/STI-17/produzir-kit-piloto-d
 - arquivos finais identificados de forma inequívoca: nomes iguais aos IDs canônicos;
 - volume e qualidade consistentes: mesmo formato em todos; ZERO-1 normalizado em −18 LUFS;
 - licença/autorização de uso definida: plano Creator, uso comercial;
-- material para testar reprodução, interrupção, pausa, retomada e repetição: duas falas longas (`m1c0-stella`, `m1c0-zero1`), uma fala curta de interrupção durante a prática (`zero1-ajuda-erros`) e repetição via F7.
+- material para testar reprodução, interrupção, pausa, retomada e repetição: duas falas longas (`m1c0-stella`, `m1c0-zero1`), uma fala curta de interrupção durante a prática (`zero1-ajuda-erros`) e repetição via F6 (a gravação de `m1c0-zero1` precisa ser atualizada).
 
 **Pendências e limites:** a validação física da reprodução no app continua dependente de STI-13, e o registro de eventuais gaps sonoros fica em STI-14. Efeitos sonoros e música não fazem parte deste kit. As demais falas do Módulo 1 seguem para STI-18.
 

@@ -1,8 +1,120 @@
+import 'dart:convert';
+import 'dart:io';
+
 import 'package:digitavox_criancas/src/domain/content/course_catalog.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   group('CourseCatalogDocument', () {
+    test(
+      'published JSON Schema matches the schema 4 and 5 catalog contracts',
+      () {
+        final schema = jsonDecode(
+          File('docs/course.schema.json').readAsStringSync(),
+        ) as Map<String, Object?>;
+        final schemaDefinitions = schema[r'$defs'] as Map<String, Object?>;
+        final versionFour =
+            schemaDefinitions['catalog4'] as Map<String, Object?>;
+        final versionFourProperties =
+            versionFour['properties'] as Map<String, Object?>;
+        final versionFive =
+            schemaDefinitions['catalog5'] as Map<String, Object?>;
+        final versionFiveProperties =
+            versionFive['properties'] as Map<String, Object?>;
+        final courseFour = schemaDefinitions['course4'] as Map<String, Object?>;
+        final courseFourProperties =
+            courseFour['properties'] as Map<String, Object?>;
+        final courseFive = schemaDefinitions['course5'] as Map<String, Object?>;
+        final courseFiveProperties =
+            courseFive['properties'] as Map<String, Object?>;
+        final lessonFour = schemaDefinitions['lesson4'] as Map<String, Object?>;
+        final lessonFourProperties =
+            lessonFour['properties'] as Map<String, Object?>;
+        final lessonPostScene4 =
+            schemaDefinitions['lessonPostScene4'] as Map<String, Object?>;
+        final lessonPostScene5 =
+            schemaDefinitions['lessonPostScene5'] as Map<String, Object?>;
+        final audioResource4 =
+            schemaDefinitions['audioResource4'] as Map<String, Object?>;
+        final audioResource5 =
+            schemaDefinitions['audioResource5'] as Map<String, Object?>;
+        final sceneFive = schemaDefinitions['scene5'] as Map<String, Object?>;
+        final lessonFive = schemaDefinitions['lesson5'] as Map<String, Object?>;
+        final lessonFiveProperties =
+            lessonFive['properties'] as Map<String, Object?>;
+        final illustrationLineFive =
+            schemaDefinitions['illustrationLine5'] as Map<String, Object?>;
+        final illustrationLineFiveProperties =
+            illustrationLineFive['properties'] as Map<String, Object?>;
+
+        expect(
+          (schema['oneOf'] as List).map(
+            (variant) => (variant as Map<String, Object?>)[r'$ref'],
+          ),
+          contains(r'#/$defs/catalog5'),
+        );
+        expect(
+          (versionFourProperties['schemaVersion']
+              as Map<String, Object?>)['const'],
+          4,
+        );
+        expect(
+          (versionFiveProperties['schemaVersion']
+              as Map<String, Object?>)['const'],
+          5,
+        );
+        _expectSchemaReferencesResolve(schema, schemaDefinitions);
+        expect(courseFiveProperties, contains('scene'));
+        expect(courseFiveProperties, isNot(contains('leadingScene')));
+        expect(courseFiveProperties, isNot(contains('postScene')));
+        expect(
+          (lessonFourProperties['postScene'] as Map<String, Object?>)[r'$ref'],
+          r'#/$defs/lessonPostScene4',
+        );
+        expect(
+          (lessonFiveProperties['postScene'] as Map<String, Object?>)[r'$ref'],
+          r'#/$defs/lessonPostScene5',
+        );
+        expect(
+          (lessonPostScene4['properties'] as Map<String, Object?>),
+          isNot(contains('lines')),
+        );
+        expect(
+          (lessonPostScene5['properties'] as Map<String, Object?>),
+          isNot(contains('lines')),
+        );
+        expect(audioResource4['required'], isNot(contains('speaker')));
+        final audioResources4 =
+            courseFourProperties['audioResources'] as Map<String, Object?>;
+        expect(
+          (audioResources4['items'] as Map<String, Object?>)[r'$ref'],
+          r'#/$defs/audioResource4',
+        );
+        final audioResources5 =
+            courseFiveProperties['audioResources'] as Map<String, Object?>;
+        expect(
+          (audioResources5['items'] as Map<String, Object?>)[r'$ref'],
+          r'#/$defs/audioResource5',
+        );
+        final audioResource5Rules =
+            (audioResource5['allOf'] as List).last as Map<String, Object?>;
+        expect(
+          ((audioResource5Rules['then'] as Map<String, Object?>)['required']
+              as List),
+          contains('speaker'),
+        );
+        expect(sceneFive['required'], contains('lines'));
+        expect(lessonFiveProperties, contains('postScene'));
+        expect(illustrationLineFiveProperties, isNot(contains('audioCueIds')));
+        final courseModules =
+            courseFiveProperties['modules'] as Map<String, Object?>;
+        expect(
+          (courseModules['items'] as Map<String, Object?>)[r'$ref'],
+          r'#/$defs/module5',
+        );
+      },
+    );
+
     test('parses a valid data-driven course hierarchy', () {
       final document = CourseCatalogDocument.fromJson(_validCatalog());
 
@@ -204,6 +316,25 @@ void main() {
       );
     });
   });
+}
+
+void _expectSchemaReferencesResolve(
+  Object? value,
+  Map<String, Object?> definitions,
+) {
+  if (value is Map) {
+    final ref = value[r'$ref'];
+    if (ref is String && ref.startsWith(r'#/$defs/')) {
+      expect(definitions, contains(ref.substring(r'#/$defs/'.length)));
+    }
+    for (final nested in value.values) {
+      _expectSchemaReferencesResolve(nested, definitions);
+    }
+  } else if (value is List) {
+    for (final nested in value) {
+      _expectSchemaReferencesResolve(nested, definitions);
+    }
+  }
 }
 
 Map<String, Object?> _validCatalog() {

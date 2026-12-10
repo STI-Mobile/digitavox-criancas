@@ -280,7 +280,7 @@ void main() {
     expect(find.text('Prática pausada'), findsOneWidget);
     expect(find.text('Ajuda · tempo pausado'), findsNothing);
     expect(find.text('Fechar Ajuda'), findsNothing);
-    expect(find.byType(TextButton), findsNWidgets(19));
+    expect(find.byType(TextButton), findsNWidgets(18));
     for (final (icon, label) in [
       (Icons.arrow_downward, 'Seta para baixo'),
       (Icons.arrow_upward, 'Seta para cima'),
@@ -322,7 +322,7 @@ void main() {
     await tester.sendKeyEvent(LogicalKeyboardKey.tab);
     await tester.pumpAndSettle();
     expect(_focusedLabel(), 'Seta para cima: repetir o exercício');
-    for (var index = 0; index < 16; index++) {
+    for (var index = 0; index < 15; index++) {
       await tester.sendKeyEvent(LogicalKeyboardKey.tab);
       await tester.pumpAndSettle();
     }
@@ -580,6 +580,7 @@ void main() {
         FocusManager.instance.primaryFocus?.debugLabel,
         'entrada do exercício',
       );
+      await tester.pump(const Duration(seconds: 2));
       expect(tester.takeException(), isNull);
     },
   );

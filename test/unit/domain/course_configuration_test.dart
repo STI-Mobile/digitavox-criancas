@@ -5,7 +5,105 @@ import 'package:digitavox_criancas/src/domain/content/course_catalog.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  test('schema 4 maps all available story scenes to their image frames', () {
+  test('schema 5 exige speaker em toda fala', () {
+    final json = _document();
+    final speech = (_course(json)['audioResources']! as List)
+        .cast<Map<String, Object?>>()
+        .firstWhere((resource) => resource['type'] == 'speech');
+    speech.remove('speaker');
+
+    expect(() => _parse(json), throwsA(isA<CourseContentFormatException>()));
+  });
+
+  test('schema 4 aceita fala sem speaker e infere voz nas linhas de cena', () {
+    final json = _document()..['schemaVersion'] = 4;
+    final lesson = _lesson(json);
+    final leadingScene = lesson['leadingScene']! as Map<String, Object?>;
+    final firstLine =
+        (leadingScene['lines']! as List).first as Map<String, Object?>;
+    lesson['leadingScene'] = {
+      'narrationCueIds': firstLine['audioCueIds'],
+      'instructionCueIds': <String>[],
+      'characterId': firstLine['characterId'],
+      'illustrationId': leadingScene['illustrationId'],
+    };
+    final resources = (_course(json)['audioResources']! as List)
+        .cast<Map<String, Object?>>();
+    for (final resource in resources) {
+      if (resource['type'] == 'speech') resource.remove('speaker');
+    }
+
+    final course = _parse(json);
+    final speechLine = course.modules.single.lessons
+        .map((lesson) => lesson.leadingScene)
+        .whereType<ContentScene>()
+        .expand((scene) => scene.lines)
+        .firstWhere(
+          (line) => line.audioCues.any(
+            (cue) => cue.type == ContentAudioCueType.speech,
+          ),
+        );
+    final speechCue = speechLine.audioCues.firstWhere(
+      (cue) => cue.type == ContentAudioCueType.speech,
+    );
+
+    expect(speechCue.speaker, speechLine.characterId);
+  });
+
+  test('schema 4 rejeita cue não speech em instructionCueIds', () {
+    final json = _document()..['schemaVersion'] = 4;
+    final lesson = _lesson(json);
+    final leadingScene = lesson['leadingScene']! as Map<String, Object?>;
+    final firstLine =
+        (leadingScene['lines']! as List).first as Map<String, Object?>;
+    lesson['leadingScene'] = {
+      'narrationCueIds': firstLine['audioCueIds'],
+      'instructionCueIds': <String>['sfx-sensor-on'],
+      'characterId': firstLine['characterId'],
+      'illustrationId': leadingScene['illustrationId'],
+    };
+
+    expect(() => _parse(json), throwsA(isA<CourseContentFormatException>()));
+  });
+
+  test('schema 4 separa narração entre personagens em scene lines', () {
+    final json = _document()..['schemaVersion'] = 4;
+    final lesson = _lesson(json);
+    lesson['leadingScene'] = {
+      'narrationCueIds': <String>['m1c0-stella', 'm1c0-zero1'],
+      'instructionCueIds': <String>[],
+      'characterId': 'stella',
+      'illustrationId': 'scene-c0',
+    };
+
+    final course = _parse(json);
+    final scene = course.modules.single.lessons
+        .map((lesson) => lesson.leadingScene)
+        .whereType<ContentScene>()
+        .first;
+
+    expect(scene.lines.map((line) => line.characterId), ['stella', 'zero1']);
+    expect(scene.lines.expand((line) => line.audioCues).map((cue) => cue.id), [
+      'm1c0-stella',
+      'm1c0-zero1',
+    ]);
+  });
+
+  test('rejeita linhas em pós-cena de lição nos schemas 4 e 5', () {
+    for (final schemaVersion in [4, 5]) {
+      final json = _document()..['schemaVersion'] = schemaVersion;
+      final lessonPostScene = _lesson(json)['postScene']! as Map;
+      lessonPostScene['lines'] = (_module(json)['postScene']! as Map)['lines'];
+
+      expect(
+        () => _parse(json),
+        throwsA(isA<CourseContentFormatException>()),
+        reason: 'schema $schemaVersion não oferece saída para essas linhas',
+      );
+    }
+  });
+
+  test('schema 5 maps all available story scenes to their image frames', () {
     final course = _parse();
     final lineCounts = {
       for (final illustration in course.illustrations)
@@ -46,7 +144,7 @@ void main() {
     }
   });
 
-  test('schema 4 accepts and validates illustration lines', () {
+  test('schema 5 accepts and validates illustration lines', () {
     final course = _parse();
     final openingIllustration = course.illustrations.firstWhere(
       (illustration) => illustration.id == 'scene-c0',
@@ -66,10 +164,7 @@ void main() {
       openingIllustration.lines.first.imageDescription,
     );
     final moduleCompletion = course.modules.single;
-    final postScene = course.illustrations.singleWhere(
-      (illustration) =>
-          illustration.id == moduleCompletion.postScene!.illustrationId,
-    );
+    final postScene = moduleCompletion.postScene!;
     expect(postScene.lines.map((line) => line.characterId), [
       'stella',
       'blib-blub',
@@ -105,7 +200,7 @@ void main() {
     line['characterId'] = 'unknown';
     expect(() => _parse(json), throwsA(isA<CourseContentFormatException>()));
   });
-  group('schema 4 do Módulo 1', () {
+  group('schema 5 do Módulo 1', () {
     test(
       'interpreta oito missões obrigatórias, bônus e cerimônia separada',
       () {
@@ -223,7 +318,15 @@ void main() {
         'scene-c1',
       );
       expect(
-        course.modules.single.lessons.first.leadingScene!.characterId,
+        course
+            .modules
+            .single
+            .lessons
+            .first
+            .leadingScene!
+            .lines
+            .first
+            .characterId,
         'stella',
       );
       expect(
@@ -239,32 +342,28 @@ void main() {
       expect(course.modules.single.lessons.first.exercises.first.scene, isNull);
     });
 
-    test(
-      'texto canônico resolve narrativa e áudio sem cópias independentes',
-      () {
-        final json = _document();
-        final courseJson = _course(json);
-        final resources = (courseJson['audioResources']! as List)
-            .cast<Map<String, Object?>>();
-        final firstSpeech = resources.firstWhere(
-          (cue) => cue['id'] == 'm1c1-stella',
-        );
-        firstSpeech['text'] = 'Texto revisto da apresentação.';
-        final scene = CourseCatalogDocument.fromJson(json)
-            .courses
-            .single
-            .modules
-            .single
-            .lessons
-            .first
-            .leadingScene!;
-        expect(scene.text, 'Texto revisto da apresentação.');
-        expect(scene.narrationCues.single.text, scene.text);
-        expect(scene.audioGuidance!.start.first.text, scene.text);
-        expect(scene.instructionCues.single.speaker, 'zero1');
-        expect(scene.instruction, contains('Indicador esquerdo... no F'));
-      },
-    );
+    test('linhas de cena resolvem fala e áudio sem cópias independentes', () {
+      final json = _document();
+      final courseJson = _course(json);
+      final resources = (courseJson['audioResources']! as List)
+          .cast<Map<String, Object?>>();
+      final firstSpeech = resources.firstWhere(
+        (cue) => cue['id'] == 'm1c1-stella',
+      );
+      firstSpeech['text'] = 'Texto revisto da apresentação.';
+      final scene = CourseCatalogDocument.fromJson(json)
+          .courses
+          .single
+          .modules
+          .single
+          .lessons
+          .first
+          .leadingScene!;
+      expect(scene.lines.first.text, 'Texto revisto da apresentação.');
+      expect(scene.audioGuidance!.start.first.text, scene.lines.first.text);
+      expect(scene.lines.last.characterId, 'zero1');
+      expect(scene.text, contains('Indicador esquerdo... no F'));
+    });
 
     test(
       'mídia pronta aponta para asset e as demais mantêm fallback explícito',
@@ -352,11 +451,20 @@ void main() {
       final practice = _parse().practice;
       expect(practice.excessiveErrorsThreshold, 3);
       expect(practice.caseSensitive, isFalse);
-      expect(practice.shortcuts['F7'], 'repeatExercise');
+      expect(practice.shortcuts, {
+        'F1': 'help',
+        'F2': 'nextKey',
+        'F3': 'spellRemaining',
+        'F4': 'remaining',
+        'F5': 'lessonPresentation',
+        'F6': 'repeatExercise',
+        'F7': 'currentTime',
+        'F8': 'statistics',
+      });
       expect(practice.shortcuts['F2'], 'nextKey');
       expect(practice.keyFingers['ç'], 'dedo mínimo direito');
       expect(practice.excessiveErrorsCues.single.text, contains('F1'));
-      expect(practice.helpCues.single.text, contains('F7 repete o exercício'));
+      expect(practice.helpCues.single.text, contains('F6 repete o exercício'));
     });
 
     test(
@@ -473,9 +581,18 @@ void main() {
       'campo de exercício desconhecido': (json) =>
           _exercise(json)['soletraexer'] = true,
       'recurso de áudio desconhecido': (json) =>
-          (_lesson(json)['leadingScene']! as Map)['narrationCueIds'] = [
+          (((_lesson(json)['leadingScene']! as Map)['lines']! as List).first
+              as Map<String, Object?>)['audioCueIds'] = [
             'missing',
           ],
+      'speaker incompatível com personagem da linha': (json) =>
+          (((_lesson(json)['leadingScene']! as Map)['lines']! as List).first
+                  as Map<String, Object?>)['characterId'] =
+              'zero1',
+      'linha sem referências de áudio': (json) =>
+          (((_lesson(json)['leadingScene']! as Map)['lines']! as List).first
+                  as Map<String, Object?>)['audioCueIds'] =
+              <String>[],
       'voz desconhecida': (json) =>
           (_course(json)['audioResources']! as List).first['speaker'] =
               'missing',
@@ -485,14 +602,8 @@ void main() {
           (_module(json)['completionEvent']! as Map)['rewardIds'] = ['missing'],
       'pós-cena de conclusão desconhecida': (json) =>
           (_module(json)['postScene']! as Map)['illustrationId'] = 'missing',
-      'cue de linha de ilustração desconhecido': (json) =>
-          (((_course(json)['illustrations']! as List)
-                          .cast<Map<String, Object?>>()
-                          .firstWhere(
-                            (item) => item['id'] == 'scene-c9-launch',
-                          )['lines']!
-                      as List)
-                  .first
+      'cue de linha de pós-cena desconhecido': (json) =>
+          (((_module(json)['postScene']! as Map)['lines']! as List).first
               as Map<String, Object?>)['audioCueIds'] = [
             'missing',
           ],
@@ -527,6 +638,12 @@ void main() {
       'atalho não suportado': (json) =>
           ((_course(json)['practice']! as Map)['shortcuts'] as Map)['F10'] =
               'help',
+      'tecla F9 removida': (json) =>
+          ((_course(json)['practice']! as Map)['shortcuts'] as Map)['F9'] =
+              'statistics',
+      'instrução removida dos atalhos': (json) =>
+          ((_course(json)['practice']! as Map)['shortcuts'] as Map)['F6'] =
+              'lessonInstruction',
       'comando não suportado': (json) =>
           ((_course(json)['practice']! as Map)['shortcuts'] as Map)['F1'] =
               'runCode',

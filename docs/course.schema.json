@@ -1,12 +1,15 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "Catálogo Digitavox Crianças — schemas 2, 3 e 4",
+  "title": "Catálogo Digitavox Crianças — schemas 2, 3, 4 e 5",
   "oneOf": [
     {
       "$ref": "#/$defs/legacyCatalog"
     },
     {
       "$ref": "#/$defs/catalog4"
+    },
+    {
+      "$ref": "#/$defs/catalog5"
     }
   ],
   "$defs": {
@@ -624,6 +627,30 @@
       ],
       "additionalProperties": false
     },
+    "audioResource5": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/audioResource4"
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "speech"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "required": [
+              "speaker"
+            ]
+          }
+        }
+      ]
+    },
     "audioGuidance4": {
       "type": "object",
       "properties": {
@@ -662,6 +689,16 @@
     "scene4": {
       "type": "object",
       "properties": {
+        "lines": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/sceneLine4"
+          },
+          "minItems": 1
+        },
+        "illustrationId": {
+          "$ref": "#/$defs/text"
+        },
         "narrationCueIds": {
           "type": "array",
           "items": {
@@ -673,22 +710,60 @@
           "type": "array",
           "items": {
             "$ref": "#/$defs/text"
-          },
-          "minItems": 1
+          }
         },
         "characterId": {
           "$ref": "#/$defs/text"
-        },
-        "illustrationId": {
-          "$ref": "#/$defs/text"
         }
       },
-      "required": [
-        "narrationCueIds"
+      "anyOf": [
+        {
+          "required": ["lines"]
+        },
+        {
+          "required": ["narrationCueIds"]
+        }
       ],
       "additionalProperties": false
     },
+    "sceneLine4": {
+      "type": "object",
+      "properties": {
+        "characterId": {
+          "$ref": "#/$defs/text"
+        },
+        "audioCueIds": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/text"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        }
+      },
+      "required": ["characterId", "audioCueIds"],
+      "additionalProperties": false
+    },
     "illustrationScene4": {
+      "type": "object",
+      "properties": {
+        "illustrationId": {
+          "$ref": "#/$defs/text"
+        },
+        "lines": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/sceneLine4"
+          },
+          "minItems": 1
+        }
+      },
+      "required": [
+        "illustrationId"
+      ],
+      "additionalProperties": false
+    },
+    "lessonPostScene4": {
       "type": "object",
       "properties": {
         "illustrationId": {
@@ -856,13 +931,12 @@
               "remaining",
               "repeatExercise",
               "lessonPresentation",
-              "lessonInstruction",
               "currentTime",
               "statistics"
             ]
           },
           "propertyNames": {
-            "pattern": "^F[1-9]$"
+            "pattern": "^F[1-8]$"
           }
         },
         "helpCueIds": {
@@ -1097,6 +1171,9 @@
         "leadingScene": {
           "$ref": "#/$defs/scene4"
         },
+        "postScene": {
+          "$ref": "#/$defs/lessonPostScene4"
+        },
         "audioGuidance": {
           "$ref": "#/$defs/audioGuidance4"
         },
@@ -1144,6 +1221,9 @@
             "$ref": "#/$defs/text"
           },
           "uniqueItems": true
+        },
+        "audioGuidance": {
+          "$ref": "#/$defs/audioGuidance4"
         }
       },
       "required": [
@@ -1258,11 +1338,8 @@
             "$ref": "#/$defs/rewardDefinition4"
           }
         },
-        "leadingScene": {
+        "scene": {
           "$ref": "#/$defs/scene4"
-        },
-        "postScene": {
-          "$ref": "#/$defs/illustrationScene4"
         },
         "audioGuidance": {
           "$ref": "#/$defs/audioGuidance4"
@@ -1297,6 +1374,483 @@
           "type": "array",
           "items": {
             "$ref": "#/$defs/course4"
+          },
+          "minItems": 1
+        }
+      },
+      "required": [
+        "schemaVersion",
+        "courses"
+      ],
+      "additionalProperties": false
+    },
+    "scene5": {
+      "type": "object",
+      "properties": {
+        "lines": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/sceneLine4"
+          },
+          "minItems": 1
+        },
+        "illustrationId": {
+          "$ref": "#/$defs/text"
+        }
+      },
+      "required": ["lines"],
+      "additionalProperties": false
+    },
+    "illustrationScene5": {
+      "type": "object",
+      "properties": {
+        "illustrationId": {
+          "$ref": "#/$defs/text"
+        },
+        "lines": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/sceneLine4"
+          },
+          "minItems": 1
+        }
+      },
+      "required": ["illustrationId"],
+      "additionalProperties": false
+    },
+    "lessonPostScene5": {
+      "type": "object",
+      "properties": {
+        "illustrationId": {
+          "$ref": "#/$defs/text"
+        }
+      },
+      "required": [
+        "illustrationId"
+      ],
+      "additionalProperties": false
+    },
+    "illustrationLine5": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/text"
+        },
+        "characterId": {
+          "$ref": "#/$defs/text"
+        },
+        "imageAsset": {
+          "type": "string",
+          "pattern": "^assets/images/(?!.*\\.\\.)(?!.*\\\\)(?!.*\\/$).+"
+        },
+        "imageDescription": {
+          "$ref": "#/$defs/text"
+        }
+      },
+      "required": [
+        "id",
+        "characterId",
+        "imageAsset",
+        "imageDescription"
+      ],
+      "additionalProperties": false
+    },
+    "illustration5": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/text"
+        },
+        "title": {
+          "$ref": "#/$defs/text"
+        },
+        "imageAsset": {
+          "type": "string",
+          "pattern": "^assets/images/(?!.*\\.\\.)(?!.*\\\\)(?!.*\\/$).+"
+        },
+        "imageDescription": {
+          "$ref": "#/$defs/text"
+        },
+        "lines": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/illustrationLine5"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "title"
+      ],
+      "anyOf": [
+        {
+          "required": [
+            "imageAsset",
+            "imageDescription"
+          ]
+        },
+        {
+          "required": [
+            "lines"
+          ]
+        }
+      ],
+      "allOf": [
+        {
+          "if": {
+            "required": [
+              "imageAsset"
+            ]
+          },
+          "then": {
+            "required": [
+              "imageDescription"
+            ]
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "imageDescription"
+            ]
+          },
+          "then": {
+            "required": [
+              "imageAsset"
+            ]
+          }
+        }
+      ],
+      "additionalProperties": false
+    },
+    "exercise5": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/text"
+        },
+        "title": {
+          "$ref": "#/$defs/text"
+        },
+        "type": {
+          "enum": [
+            "key",
+            "keySequence",
+            "word",
+            "phrase"
+          ]
+        },
+        "prompt": {
+          "$ref": "#/$defs/text"
+        },
+        "expectedInput": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^[^\\u0000-\\u001f\\u007f]+$"
+        },
+        "minimumRepetitions": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "timeLimitSeconds": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "timePerCharacterSeconds": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "spellOut": {
+          "type": "boolean"
+        },
+        "repetitionSeparator": {
+          "enum": [
+            "",
+            " "
+          ]
+        },
+        "trailingSeparator": {
+          "enum": [
+            "",
+            " "
+          ]
+        },
+        "audioGuidance": {
+          "$ref": "#/$defs/audioGuidance4"
+        },
+        "scene": {
+          "$ref": "#/$defs/scene5"
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "type",
+        "prompt",
+        "expectedInput",
+        "minimumRepetitions",
+        "spellOut",
+        "repetitionSeparator",
+        "trailingSeparator"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "key"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "expectedInput": {
+                "maxLength": 1
+              }
+            }
+          }
+        }
+      ]
+    },
+    "lesson5": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/text"
+        },
+        "title": {
+          "$ref": "#/$defs/text"
+        },
+        "accuracy": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "secChar": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "prerequisiteLessonIds": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/text"
+          },
+          "uniqueItems": true
+        },
+        "prerequisiteEventId": {
+          "$ref": "#/$defs/text"
+        },
+        "optional": {
+          "type": "boolean"
+        },
+        "leadingScene": {
+          "$ref": "#/$defs/scene5"
+        },
+        "postScene": {
+          "$ref": "#/$defs/lessonPostScene5"
+        },
+        "audioGuidance": {
+          "$ref": "#/$defs/audioGuidance4"
+        },
+        "exercises": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/exercise5"
+          },
+          "minItems": 1
+        },
+        "legacyLessonIds": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/text"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "accuracy",
+        "secChar",
+        "prerequisiteLessonIds",
+        "optional",
+        "exercises"
+      ],
+      "additionalProperties": false
+    },
+    "contentEvent5": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/text"
+        },
+        "title": {
+          "$ref": "#/$defs/text"
+        },
+        "prerequisiteLessonId": {
+          "$ref": "#/$defs/text"
+        },
+        "rewardIds": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/text"
+          },
+          "uniqueItems": true
+        },
+        "audioGuidance": {
+          "$ref": "#/$defs/audioGuidance4"
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "prerequisiteLessonId",
+        "rewardIds"
+      ],
+      "additionalProperties": false
+    },
+    "module5": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/text"
+        },
+        "title": {
+          "$ref": "#/$defs/text"
+        },
+        "allowedKeys": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[^\\u0000-\\u001f\\u007f]$"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "vocabulary": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/text"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "leadingScene": {
+          "$ref": "#/$defs/scene5"
+        },
+        "postScene": {
+          "$ref": "#/$defs/illustrationScene5"
+        },
+        "audioGuidance": {
+          "$ref": "#/$defs/audioGuidance4"
+        },
+        "lessons": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/lesson5"
+          },
+          "minItems": 1
+        },
+        "completionEvent": {
+          "$ref": "#/$defs/contentEvent5"
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "allowedKeys",
+        "vocabulary",
+        "lessons"
+      ],
+      "additionalProperties": false
+    },
+    "course5": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/text"
+        },
+        "title": {
+          "$ref": "#/$defs/text"
+        },
+        "version": {
+          "$ref": "#/$defs/text"
+        },
+        "isDemo": {
+          "type": "boolean"
+        },
+        "theme": {
+          "$ref": "#/$defs/text"
+        },
+        "characters": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/character4"
+          }
+        },
+        "illustrations": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/illustration5"
+          }
+        },
+        "audioResources": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/audioResource5"
+          },
+          "minItems": 1
+        },
+        "practice": {
+          "$ref": "#/$defs/practice4"
+        },
+        "rewards": {
+          "$ref": "#/$defs/rewards4"
+        },
+        "rewardDefinitions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/rewardDefinition4"
+          }
+        },
+        "scene": {
+          "$ref": "#/$defs/scene5"
+        },
+        "audioGuidance": {
+          "$ref": "#/$defs/audioGuidance4"
+        },
+        "modules": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/module5"
+          },
+          "minItems": 1
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "version",
+        "isDemo",
+        "audioResources",
+        "practice",
+        "rewards",
+        "modules"
+      ],
+      "additionalProperties": false
+    },
+    "catalog5": {
+      "type": "object",
+      "properties": {
+        "schemaVersion": {
+          "const": 5
+        },
+        "courses": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/course5"
           },
           "minItems": 1
         }
