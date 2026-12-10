@@ -50,6 +50,45 @@ void main() {
     expect(speechCue.speaker, speechLine.characterId);
   });
 
+  test('schema 4 rejeita cue não speech em instructionCueIds', () {
+    final json = _document()..['schemaVersion'] = 4;
+    final lesson = _lesson(json);
+    final leadingScene = lesson['leadingScene']! as Map<String, Object?>;
+    final firstLine =
+        (leadingScene['lines']! as List).first as Map<String, Object?>;
+    lesson['leadingScene'] = {
+      'narrationCueIds': firstLine['audioCueIds'],
+      'instructionCueIds': <String>['sfx-sensor-on'],
+      'characterId': firstLine['characterId'],
+      'illustrationId': leadingScene['illustrationId'],
+    };
+
+    expect(() => _parse(json), throwsA(isA<CourseContentFormatException>()));
+  });
+
+  test('schema 4 separa narração entre personagens em scene lines', () {
+    final json = _document()..['schemaVersion'] = 4;
+    final lesson = _lesson(json);
+    lesson['leadingScene'] = {
+      'narrationCueIds': <String>['m1c0-stella', 'm1c0-zero1'],
+      'instructionCueIds': <String>[],
+      'characterId': 'stella',
+      'illustrationId': 'scene-c0',
+    };
+
+    final course = _parse(json);
+    final scene = course.modules.single.lessons
+        .map((lesson) => lesson.leadingScene)
+        .whereType<ContentScene>()
+        .first;
+
+    expect(scene.lines.map((line) => line.characterId), ['stella', 'zero1']);
+    expect(scene.lines.expand((line) => line.audioCues).map((cue) => cue.id), [
+      'm1c0-stella',
+      'm1c0-zero1',
+    ]);
+  });
+
   test('rejeita linhas em pós-cena de lição nos schemas 4 e 5', () {
     for (final schemaVersion in [4, 5]) {
       final json = _document()..['schemaVersion'] = schemaVersion;
@@ -412,11 +451,20 @@ void main() {
       final practice = _parse().practice;
       expect(practice.excessiveErrorsThreshold, 3);
       expect(practice.caseSensitive, isFalse);
-      expect(practice.shortcuts['F7'], 'repeatExercise');
+      expect(practice.shortcuts, {
+        'F1': 'help',
+        'F2': 'nextKey',
+        'F3': 'spellRemaining',
+        'F4': 'remaining',
+        'F5': 'lessonPresentation',
+        'F6': 'repeatExercise',
+        'F7': 'currentTime',
+        'F8': 'statistics',
+      });
       expect(practice.shortcuts['F2'], 'nextKey');
       expect(practice.keyFingers['ç'], 'dedo mínimo direito');
       expect(practice.excessiveErrorsCues.single.text, contains('F1'));
-      expect(practice.helpCues.single.text, contains('F7 repete o exercício'));
+      expect(practice.helpCues.single.text, contains('F6 repete o exercício'));
     });
 
     test(
@@ -590,6 +638,12 @@ void main() {
       'atalho não suportado': (json) =>
           ((_course(json)['practice']! as Map)['shortcuts'] as Map)['F10'] =
               'help',
+      'tecla F9 removida': (json) =>
+          ((_course(json)['practice']! as Map)['shortcuts'] as Map)['F9'] =
+              'statistics',
+      'instrução removida dos atalhos': (json) =>
+          ((_course(json)['practice']! as Map)['shortcuts'] as Map)['F6'] =
+              'lessonInstruction',
       'comando não suportado': (json) =>
           ((_course(json)['practice']! as Map)['shortcuts'] as Map)['F1'] =
               'runCode',

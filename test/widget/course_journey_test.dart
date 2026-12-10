@@ -92,6 +92,81 @@ void main() {
     },
   );
 
+  testWidgets('scene illustrations are matched by line index only', (
+    tester,
+  ) async {
+    final json = journeyJson();
+    final course = (json['courses'] as List).single as Map<String, Object?>;
+    course['isDemo'] = false;
+    course['illustrations'] = [
+      {
+        'id': 'intro-illustration',
+        'title': 'Introdução',
+        'imageAsset': 'assets/images/space/module1/aurora.png',
+        'imageDescription': 'Imagem genérica da introdução.',
+        'lines': [
+          {
+            'id': 'aurora-first',
+            'characterId': 'aurora',
+            'imageAsset': 'assets/images/space/module1/aurora.png',
+            'imageDescription': 'Primeira imagem.',
+          },
+          {
+            'id': 'explorer-second',
+            'characterId': 'explorer',
+            'imageAsset': 'assets/images/space/module1/stella.png',
+            'imageDescription': 'Segunda imagem.',
+          },
+        ],
+      },
+    ];
+    course['scene'] = {
+      'illustrationId': 'intro-illustration',
+      'lines': [
+        {
+          'characterId': 'aurora',
+          'audioCues': [
+            {
+              'id': 'first-line',
+              'type': 'speech',
+              'text': 'Primeira fala.',
+              'speaker': 'aurora',
+            },
+          ],
+        },
+        {
+          'characterId': 'aurora',
+          'audioCues': [
+            {
+              'id': 'second-line',
+              'type': 'speech',
+              'text': 'Segunda fala.',
+              'speaker': 'aurora',
+            },
+          ],
+        },
+      ],
+    };
+
+    await _pumpDemo(
+      tester,
+      repository: _createRepository(),
+      audio: RecordingAudioGuidance(),
+      catalog: JourneyFixtureCatalog(json),
+    );
+
+    expect(
+      find.bySemanticsLabel('Introdução. Primeira imagem.'),
+      findsOneWidget,
+    );
+    await tester.tap(find.text('Continuar'));
+    await tester.pumpAndSettle();
+    expect(
+      find.bySemanticsLabel('Introdução. Segunda imagem.'),
+      findsOneWidget,
+    );
+  });
+
   testWidgets('first Tab on a scene focuses its continuation', (tester) async {
     final json = journeyJson();
     final course = (json['courses'] as List).single as Map<String, Object?>;
@@ -906,7 +981,7 @@ void main() {
     expect(find.text('Prática pausada'), findsOneWidget);
     expect(find.text('Ajuda · tempo pausado'), findsNothing);
     expect(
-      find.textContaining('F9 - tempo e percentual de acertos'),
+      find.textContaining('F8 - tempo e percentual de acertos'),
       findsOneWidget,
     );
 
