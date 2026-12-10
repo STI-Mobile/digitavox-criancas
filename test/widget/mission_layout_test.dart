@@ -352,6 +352,87 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('pause shortcuts and typed key echoes use declared recordings', (
+    tester,
+  ) async {
+    await rootBundle.load('assets/audio/a11y/atalhos/atalho-seta-baixo.wav');
+    final content = jsonDecode(
+      File('assets/content/exploradores_espaciais.json').readAsStringSync(),
+    ) as Map<String, Object?>;
+    await pumpJourney(tester, source: JourneyFixtureCatalog(content));
+    final module = engine.course.modules.first;
+    final lesson = module.lessons.first;
+    engine.openExercise(module, lesson, lesson.exercises.first);
+    await tester.pumpAndSettle();
+
+    await tester.sendKeyEvent(LogicalKeyboardKey.f1);
+    await tester.pumpAndSettle();
+    expect(find.text('Prática pausada'), findsOneWidget);
+    audio.sequences.clear();
+
+    await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+    await tester.pumpAndSettle();
+    var spokenCue = audio.playedCues.whereType<SpeechCue>().last;
+    expect(spokenCue.id, 'atalho-seta-baixo');
+    expect(
+      spokenCue.audioAsset,
+      'assets/audio/a11y/atalhos/atalho-seta-baixo.wav',
+    );
+
+    final presentationButton = find.text('F5 - apresentação da missão');
+    await tester.ensureVisible(presentationButton);
+    await tester.pumpAndSettle();
+    tester
+        .widget<TextButton>(
+          find.widgetWithText(TextButton, 'F5 - apresentação da missão'),
+        )
+        .focusNode!
+        .requestFocus();
+    await tester.pumpAndSettle();
+    spokenCue = audio.playedCues.whereType<SpeechCue>().last;
+    expect(spokenCue.id, 'atalho-f5');
+    expect(spokenCue.audioAsset, 'assets/audio/a11y/atalhos/atalho-f5.wav');
+
+    await tester.ensureVisible(presentationButton);
+    await tester.pumpAndSettle();
+    await tester.tap(presentationButton);
+    await tester.pumpAndSettle();
+    spokenCue = audio.playedCues.whereType<SpeechCue>().last;
+    expect(spokenCue.id, 'm1c1-stella');
+    expect(spokenCue.audioAsset, 'assets/audio/demo/stella/m1c1-stella.wav');
+
+    final instructionButton = find.text('F6 - instrução da missão');
+    await tester.ensureVisible(instructionButton);
+    await tester.pumpAndSettle();
+    await tester.tap(instructionButton);
+    await tester.pumpAndSettle();
+    spokenCue = audio.playedCues.whereType<SpeechCue>().last;
+    expect(spokenCue.id, 'm1c1-zero1');
+    expect(spokenCue.audioAsset, 'assets/audio/demo/zero1/m1c1-zero1.wav');
+
+    final resumeButton = find.text('Retomar');
+    await tester.ensureVisible(resumeButton);
+    await tester.pumpAndSettle();
+    await tester.tap(resumeButton);
+    await tester.pumpAndSettle();
+    audio.sequences.clear();
+
+    await tester.sendKeyEvent(LogicalKeyboardKey.keyF, character: 'f');
+    await tester.pumpAndSettle();
+    await tester.sendKeyEvent(LogicalKeyboardKey.keyJ, character: 'j');
+    await tester.pumpAndSettle();
+    final keyEchoes = audio.playedCues.whereType<SpeechCue>().where(
+      (cue) => cue.id == 'tecla-f' || cue.id == 'tecla-j',
+    );
+    expect(keyEchoes.map((cue) => cue.id), ['tecla-f', 'tecla-j']);
+    expect(keyEchoes.map((cue) => cue.audioAsset), [
+      'assets/audio/a11y/teclas/tecla-f.wav',
+      'assets/audio/a11y/teclas/tecla-j.wav',
+    ]);
+    engine.pausePractice();
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('arrow query brings the help box into view with enlarged text', (
     tester,
   ) async {

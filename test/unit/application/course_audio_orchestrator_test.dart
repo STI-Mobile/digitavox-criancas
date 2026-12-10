@@ -83,6 +83,36 @@ void main() {
     expect((cues.single as SpeechCue).text, 'Teste de áudio.');
   });
 
+  test('resolve cue a11y como fala gravada com texto de fallback', () {
+    final cue =
+        orchestrator
+                .resolve(
+                  const CourseAudioConfiguration(
+                    start: <ContentAudioCue>[
+                      ContentAudioCue(
+                        id: 'btn-ouvir-apresentacao',
+                        type: ContentAudioCueType.a11y,
+                        text: 'Ouvir apresentação',
+                        asset: 'assets/audio/a11y/botoes/btn-ouvir-apresentacao.wav',
+                        speaker: 'zero1',
+                        fallback: ContentAudioFallback.text,
+                      ),
+                    ],
+                  ),
+                  CourseAudioEvent.start,
+                )
+                .single
+            as SpeechCue;
+
+    expect(cue.id, 'btn-ouvir-apresentacao');
+    expect(cue.text, 'Ouvir apresentação');
+    expect(
+      cue.audioAsset,
+      'assets/audio/a11y/botoes/btn-ouvir-apresentacao.wav',
+    );
+    expect(cue.speaker, 'zero1');
+  });
+
   test('preserva asset e text em SpeechCue', () {
     final cue =
         orchestrator

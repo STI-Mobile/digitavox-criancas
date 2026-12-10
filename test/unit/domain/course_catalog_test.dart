@@ -1,8 +1,37 @@
+import 'dart:convert';
+import 'dart:io';
+
 import 'package:digitavox_criancas/src/domain/content/course_catalog.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   group('CourseCatalogDocument', () {
+    test('published audio schema accepts a11y with recorded fallback', () {
+      final schema = jsonDecode(
+        File('docs/course.schema.json').readAsStringSync(),
+      ) as Map<String, Object?>;
+      final definitions = schema[r'$defs'] as Map<String, Object?>;
+      final audioResource =
+          definitions['audioResource4'] as Map<String, Object?>;
+      final properties = audioResource['properties'] as Map<String, Object?>;
+      final types =
+          (properties['type'] as Map<String, Object?>)['enum'] as List;
+      final a11yRule = (audioResource['allOf']! as List)
+          .cast<Map<String, Object?>>()
+          .firstWhere((rule) {
+            final condition = rule['if'] as Map<String, Object?>?;
+            final properties =
+                condition?['properties'] as Map<String, Object?>?;
+            final type = properties?['type'] as Map<String, Object?>?;
+            return type?['const'] == 'a11y';
+          });
+      final a11yRequirements =
+          (a11yRule['then']! as Map<String, Object?>)['required'] as List;
+
+      expect(types, contains('a11y'));
+      expect(a11yRequirements, containsAll(['text', 'speaker', 'fallback']));
+    });
+
     test('parses a valid data-driven course hierarchy', () {
       final document = CourseCatalogDocument.fromJson(_validCatalog());
 
@@ -51,6 +80,31 @@ void main() {
             .asset,
         'assets/audio/demo/instruction_a_demo.wav',
       );
+    });
+
+    test('parses an accessibility audio resource with text fallback', () {
+      final catalog = _validCatalog();
+      final course = (catalog['courses']! as List).single as Map;
+      course['audioResources'] = [
+        <String, Object?>{
+          'id': 'btn-ouvir-apresentacao',
+          'type': 'a11y',
+          'text': 'Ouvir apresentação',
+          'speaker': 'zero1',
+          'asset': 'assets/audio/a11y/botoes/btn-ouvir-apresentacao.wav',
+          'fallback': 'text',
+        },
+      ];
+
+      final cue = CourseCatalogDocument.fromJson(catalog)
+          .courses
+          .single
+          .audioResources['btn-ouvir-apresentacao']!;
+
+      expect(cue.type, ContentAudioCueType.a11y);
+      expect(cue.text, 'Ouvir apresentação');
+      expect(cue.speaker, 'zero1');
+      expect(cue.fallback, ContentAudioFallback.text);
     });
 
     test('parses lesson accuracy and speed criteria from schema 3', () {

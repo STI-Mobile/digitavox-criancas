@@ -39,6 +39,117 @@ void main() {
     await audioGuidance.dispose();
   });
 
+  test('uses matching accessibility resource instead of dynamic TTS', () async {
+    final json = journeyJson();
+    final courseJson = (json['courses']! as List).single as Map;
+    courseJson['audioResources'] = [
+      <String, Object?>{
+        'id': 'btn-ouvir-apresentacao',
+        'type': 'a11y',
+        'text': 'Ouvir Apresentação',
+        'speaker': 'zero1',
+        'asset': 'assets/audio/a11y/botoes/btn-ouvir-apresentacao.wav',
+        'fallback': 'text',
+      },
+      <String, Object?>{
+        'id': 'ajuda-f1',
+        'type': 'a11y',
+        'text': 'Ajuda F1',
+        'speaker': 'zero1',
+        'asset': 'assets/audio/a11y/ajuda/ajuda-f1.wav',
+        'fallback': 'text',
+      },
+    ];
+    final a11yCatalog = CourseCatalogViewModel(
+      courseCatalog: JourneyFixtureCatalog(json),
+      progressRepository: InMemoryProgressRepository(),
+    );
+    await a11yCatalog.initialize();
+    final a11yEngine = CourseJourneyEngine(
+      course: a11yCatalog.courses.single,
+      catalog: a11yCatalog,
+      courseAudio: courseAudio,
+    );
+    addTearDown(() {
+      a11yEngine.dispose();
+      a11yCatalog.dispose();
+    });
+
+    await a11yEngine.narrateAccessibilityText('Ouvir apresentação');
+
+    final cue = audioGuidance.playedCues.single as SpeechCue;
+    expect(cue.id, 'btn-ouvir-apresentacao');
+    expect(cue.text, 'Ouvir Apresentação');
+    expect(
+      cue.audioAsset,
+      'assets/audio/a11y/botoes/btn-ouvir-apresentacao.wav',
+    );
+
+    await a11yEngine.narrateAccessibilityText('Abrir Ajuda');
+    expect(audioGuidance.playedCues.map((cue) => cue.id), [
+      'btn-ouvir-apresentacao',
+      'ajuda-f1',
+    ]);
+  });
+
+  test(
+    'uses JSON accessibility instruction and key cues for exercise start',
+    () async {
+      final json = journeyJson();
+      final courseJson = (json['courses']! as List).single as Map;
+      courseJson['audioResources'] = [
+        for (final (id, text) in [
+          (
+            'exercicio-instrucao-geral',
+            'Digite as letras que serão apresentadas no exercício.',
+          ),
+          ('tecla-f', 'F'),
+          (
+            'exercicio-navegacao',
+            'Use Tab para navegar e Enter para confirmar.',
+          ),
+        ])
+          <String, Object?>{
+            'id': id,
+            'type': 'a11y',
+            'text': text,
+            'speaker': 'zero1',
+            'asset': 'assets/audio/a11y/exercicios/$id.wav',
+            'fallback': 'text',
+          },
+      ];
+      final lesson =
+          ((((courseJson['modules']! as List).first as Map)['lessons']! as List)
+                  .first
+              as Map);
+      final exercise = ((lesson['exercises']! as List).first as Map);
+      exercise.remove('scene');
+      final a11yCatalog = CourseCatalogViewModel(
+        courseCatalog: JourneyFixtureCatalog(json),
+        progressRepository: InMemoryProgressRepository(),
+      );
+      await a11yCatalog.initialize();
+      final a11yEngine = CourseJourneyEngine(
+        course: a11yCatalog.courses.single,
+        catalog: a11yCatalog,
+        courseAudio: courseAudio,
+      );
+      addTearDown(() {
+        a11yEngine.dispose();
+        a11yCatalog.dispose();
+      });
+
+      _startPending(a11yEngine);
+      await pumpEventQueue();
+
+      expect(audioGuidance.playedCues.map((cue) => cue.id), [
+        'exercicio-instrucao-geral',
+        'tecla-f',
+        'exercicio-navegacao',
+      ]);
+    },
+  );
+
   test('follows JSON order and pauses at each new lesson', () async {
     expect(engine.exercises.map((target) => target.exercise.id), [
       'key-f',

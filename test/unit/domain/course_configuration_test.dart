@@ -274,6 +274,7 @@ void main() {
         const readyAssets = {
           'm1c0-stella': 'assets/audio/demo/stella/m1c0-stella.wav',
           'm1c0-zero1': 'assets/audio/demo/zero1/m1c0-zero1.wav',
+          'm1c1-stella': 'assets/audio/demo/stella/m1c1-stella.wav',
           'm1c1-zero1': 'assets/audio/demo/zero1/m1c1-zero1.wav',
           'sfx-sensor-on': 'assets/audio/demo/sfx/sfx-sensor-on.wav',
           'sfx-asa-esq-on': 'assets/audio/demo/sfx/sfx-asa-esq-on.wav',
@@ -297,6 +298,7 @@ void main() {
         const readyFallbacks = {
           'm1c0-stella': ContentAudioFallback.text,
           'm1c0-zero1': ContentAudioFallback.text,
+          'm1c1-stella': ContentAudioFallback.text,
           'm1c1-zero1': ContentAudioFallback.text,
           'sfx-sensor-on': ContentAudioFallback.silent,
           'sfx-asa-esq-on': ContentAudioFallback.silent,
@@ -316,7 +318,12 @@ void main() {
           'musica-tema': ContentAudioFallback.silent,
           'musica-corrida': ContentAudioFallback.silent,
         };
-        final readyCues = resources.where((cue) => !cue.pending);
+        final readyCues = resources.where(
+          (cue) => !cue.pending && cue.type != ContentAudioCueType.a11y,
+        );
+        final accessibilityCues = resources.where(
+          (cue) => cue.type == ContentAudioCueType.a11y,
+        );
         expect({for (final cue in readyCues) cue.id: cue.asset}, readyAssets);
         for (final cue in readyCues) {
           expect(cue.fallback, readyFallbacks[cue.id]);
@@ -326,12 +333,22 @@ void main() {
           expect(File(cue.asset!).existsSync(), isTrue);
         }
 
+        expect(accessibilityCues, isNotEmpty);
+        for (final cue in accessibilityCues) {
+          expect(cue.text, isNotEmpty);
+          expect(cue.speaker, 'zero1');
+          expect(cue.asset, startsWith('assets/audio/a11y/'));
+          expect(File(cue.asset!).existsSync(), isTrue);
+          expect(cue.fallback, ContentAudioFallback.text);
+        }
+
         for (final cue in resources.where((cue) => cue.pending)) {
           expect(cue.pending, isTrue);
           expect(cue.asset, isNull);
           expect(
             cue.fallback,
-            cue.type == ContentAudioCueType.speech
+            cue.type == ContentAudioCueType.speech ||
+                    cue.type == ContentAudioCueType.a11y
                 ? ContentAudioFallback.text
                 : cue.id == 'sfx-tecla-incorreta'
                 ? ContentAudioFallback.systemClick
