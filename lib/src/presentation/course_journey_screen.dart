@@ -620,26 +620,29 @@ final class _CourseJourneyScreenState extends State<CourseJourneyScreen> {
               : 'Conclua a missão anterior para liberar esta atividade.',
         ),
       SizedBox(height: spacing.md),
-      ExpansionTile(
-        key: PageStorageKey('mission-exercises-${lesson.id}'),
-        title: const Text('Exercícios da missão'),
-        children: [
-          for (final (index, exercise) in lesson.exercises.indexed)
-            CourseNavigationTile(
-              autofocus: pending == null && index == firstAvailableIndex,
-              title: '${index + 1}. ${exercise.title}',
-              description: !engine.isExerciseUnlocked(lesson, exercise)
-                  ? 'Conclua o exercício anterior para liberar.'
-                  : engine.isCompleted(lesson, exercise)
-                  ? 'Concluído · Refazer exercício'
-                  : 'Iniciar exercício',
-              completed: engine.isCompleted(lesson, exercise),
-              onPressed: engine.isExerciseUnlocked(lesson, exercise)
-                  ? () => engine.openExercise(engine.module!, lesson, exercise)
-                  : null,
-            ),
-        ],
+      Semantics(
+        header: true,
+        child: Text(
+          'Exercícios da missão',
+          style: Theme.of(context).textTheme.titleMedium,
+        ),
       ),
+      SizedBox(height: spacing.sm),
+      for (final (index, exercise) in lesson.exercises.indexed)
+        CourseNavigationTile(
+          autofocus: pending == null && index == firstAvailableIndex,
+          title: '${index + 1}. ${exercise.title}',
+          description: !engine.isExerciseUnlocked(lesson, exercise)
+              ? 'Conclua o exercício anterior para liberar.'
+              : engine.isCompleted(lesson, exercise)
+              ? 'Concluído · Refazer exercício'
+              : 'Iniciar exercício',
+          completed: engine.isCompleted(lesson, exercise),
+          onPressed: engine.isExerciseUnlocked(lesson, exercise)
+              ? () => engine.openExercise(engine.module!, lesson, exercise)
+              : null,
+          onHover: engine.courseAudio.speakText,
+        ),
       if (following != null && engine.isLessonUnlocked(following.lesson))
         KeyboardNavigationLabel(
           label: 'Próxima missão: ${following.lesson.title}',
