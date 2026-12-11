@@ -33,6 +33,7 @@ final class SceneScreen extends StatefulWidget {
     required this.onComplete,
     required this.narrationControls,
     this.continuationLabel = 'Continuar para o curso',
+    this.continuationFocusOrder,
     super.key,
   }) : assert(lines.length > 0);
 
@@ -42,6 +43,7 @@ final class SceneScreen extends StatefulWidget {
   final VoidCallback onComplete;
   final Widget Function({List<ContentAudioCue>? cues}) narrationControls;
   final String continuationLabel;
+  final int? continuationFocusOrder;
 
   @override
   State<SceneScreen> createState() => _SceneScreenState();
@@ -66,6 +68,12 @@ final class _SceneScreenState extends State<SceneScreen> {
       CourseAudioConfiguration(start: cues),
       CourseAudioEvent.start,
     );
+  }
+
+  Future<void> _announceContinuationFocus(String label) async {
+    await widget.engine.stopNarration();
+    if (!mounted) return;
+    await widget.engine.courseAudio.speakText(label);
   }
 
   void _continue() {
@@ -98,6 +106,32 @@ final class _SceneScreenState extends State<SceneScreen> {
     final imageDescription =
         illustrationLine?.imageDescription ?? illustration?.imageDescription;
     final hasFollowingLine = _lineIndex + 1 < widget.lines.length;
+    final continuationLabel = hasFollowingLine
+        ? 'Continuar para '
+              '${widget.lines[_lineIndex + 1].hasSpeech ? 'a fala de ' : 'a cena de '}'
+              '${widget.lines[_lineIndex + 1].character.name}'
+        : widget.continuationLabel;
+    final continueButton = KeyboardNavigationLabel(
+      label: continuationLabel,
+      announceOnFocusChange: true,
+      child: FilledButton(
+        key: ValueKey(
+          hasFollowingLine
+              ? 'continue-to-${widget.lines[_lineIndex + 1].character.name}'
+              : 'continue-to-course',
+        ),
+        onPressed: _continue,
+        child: const Text('Continuar'),
+      ),
+    );
+    final continueButtonWithFocusStop = Focus(
+      canRequestFocus: false,
+      includeSemantics: false,
+      onFocusChange: (focused) {
+        if (focused) unawaited(_announceContinuationFocus(continuationLabel));
+      },
+      child: continueButton,
+    );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.center,
       spacing: spacing.md,
@@ -152,22 +186,13 @@ final class _SceneScreenState extends State<SceneScreen> {
               ),
             ),
             SizedBox(height: spacing.lg),
-            KeyboardNavigationLabel(
-              label: hasFollowingLine
-                  ? 'Continuar para '
-                        '${widget.lines[_lineIndex + 1].hasSpeech ? 'a fala de ' : 'a cena de '}'
-                        '${widget.lines[_lineIndex + 1].character.name}'
-                  : widget.continuationLabel,
-              child: FilledButton(
-                key: ValueKey(
-                  hasFollowingLine
-                      ? 'continue-to-${widget.lines[_lineIndex + 1].character.name}'
-                      : 'continue-to-course',
-                ),
-                onPressed: _continue,
-                child: const Text('Continuar'),
-              ),
-            ),
+            if (widget.continuationFocusOrder case final order?)
+              FocusTraversalOrder(
+                order: NumericFocusOrder(order.toDouble()),
+                child: continueButtonWithFocusStop,
+              )
+            else
+              continueButtonWithFocusStop,
           ],
         ),
         widget.narrationControls(cues: line.cues),

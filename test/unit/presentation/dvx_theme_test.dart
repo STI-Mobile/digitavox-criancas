@@ -80,4 +80,12 @@ void main() {
     expect(highContrast.reward, const Color(0xFFFFFF00));
     expect(highContrast.reduceDecoration, isTrue);
   });
+
+  test('course radii expose and interpolate the xl token', () {
+    const radius = DvxCourseRadius(sm: 2, md: 4, lg: 6, xl: 8);
+    const other = DvxCourseRadius(sm: 4, md: 8, lg: 12, xl: 16);
+
+    expect(radius.xl, 8);
+    expect(radius.lerp(other, 0.5).xl, 12);
+  });
 }
