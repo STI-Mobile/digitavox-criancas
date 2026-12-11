@@ -337,6 +337,7 @@ void main() {
       expect(_focusedLabel(), startsWith('Sensores da Aurora'));
       await tester.sendKeyEvent(LogicalKeyboardKey.enter);
       await tester.pumpAndSettle();
+      await _continueScene(tester);
       expect(_focusedLabel(), 'Começar missão');
       await tester.sendKeyEvent(LogicalKeyboardKey.enter);
       await tester.pumpAndSettle();
@@ -423,6 +424,7 @@ void main() {
       await tester.sendKeyEvent(LogicalKeyboardKey.space, character: ' ');
       await tester.pumpAndSettle();
       expect(find.text('Asa Esquerda'), findsWidgets);
+      await _continueScene(tester);
       expect(_focusedLabel(), 'Começar missão');
       expect(tester.takeException(), isNull);
     },
@@ -571,9 +573,8 @@ void main() {
       await tester.tap(find.text('Sensores da Aurora'));
       await tester.pumpAndSettle();
 
-      await tester.tap(find.text('Exercícios da missão'));
-      await tester.pumpAndSettle();
       expect(find.text('1. Tecla F'), findsOneWidget);
+      expect(find.byType(ExpansionTile), findsNothing);
       final locked = find.widgetWithText(OutlinedButton, '2. Tecla J');
       expect(tester.widget<OutlinedButton>(locked).onPressed, isNull);
 
@@ -585,6 +586,7 @@ void main() {
       await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
 
+      await _continueScene(tester);
       expect(find.text('Começar missão'), findsOneWidget);
 
       await tester.binding.handlePopRoute();
@@ -722,8 +724,8 @@ void main() {
     await tester.tap(find.text('Asa Esquerda'));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Exercícios da missão'));
-    await tester.pumpAndSettle();
+    await _continueScene(tester);
+    expect(find.byType(ExpansionTile), findsNothing);
     final activity = find.widgetWithText(
       OutlinedButton,
       '1. Código da Asa Esquerda',
@@ -824,6 +826,7 @@ void main() {
         findsOneWidget,
       );
       expect(find.byType(Image), findsNothing);
+      await _continueScene(tester);
       await tester.ensureVisible(find.text('Começar missão'));
       await tester.tap(find.text('Começar missão'));
       await tester.pumpAndSettle();
@@ -862,6 +865,7 @@ void main() {
     await tester.tap(find.text('Sensores da Aurora'));
     await tester.pumpAndSettle();
 
+    await _continueScene(tester);
     final start = find.text('Começar missão');
 
     await tester.scrollUntilVisible(start, 250);
@@ -916,6 +920,7 @@ void main() {
     await tester.sendKeyEvent(LogicalKeyboardKey.escape);
     await tester.pumpAndSettle();
     expect(find.text('Sensores da Aurora'), findsWidgets);
+    await _continueScene(tester);
     expect(find.text('Começar missão'), findsOneWidget);
 
     await tester.sendKeyEvent(LogicalKeyboardKey.escape);
@@ -1075,9 +1080,21 @@ Future<void> _startCourse(WidgetTester tester) async {
   await tester.ensureVisible(find.text('Começar curso'));
   await tester.tap(find.text('Começar curso'));
   await tester.pumpAndSettle();
+  await _continueScene(tester);
   await tester.ensureVisible(find.text('Começar missão'));
   await tester.tap(find.text('Começar missão'));
   await tester.pumpAndSettle();
+}
+
+Future<void> _continueScene(WidgetTester tester) async {
+  for (var attempt = 0; attempt < 8; attempt++) {
+    final continueButton = find.text('Continuar');
+    if (continueButton.evaluate().isEmpty) return;
+    await tester.ensureVisible(continueButton);
+    await tester.tap(continueButton);
+    await tester.pumpAndSettle();
+  }
+  expect(find.text('Continuar'), findsNothing);
 }
 
 Future<void> _pumpDemo(
