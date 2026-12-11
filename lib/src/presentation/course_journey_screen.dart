@@ -32,11 +32,50 @@ final class CourseJourneyScreen extends StatefulWidget {
 
 final class _CourseJourneyScreenState extends State<CourseJourneyScreen> {
   bool _courseIntroductionComplete = false;
+  bool _lessonSceneComplete = false;
   String? _testCompletionError;
+  late String _observedLocationKey;
 
   CourseJourneyEngine get engine => widget.engine;
   bool get _canCompleteMissionForTesting =>
       widget.profileName.trim().toLowerCase() == 'felipaoao';
+
+  @override
+  void initState() {
+    super.initState();
+    _observedLocationKey = engine.locationKey;
+    engine.addListener(_handleEngineChanged);
+  }
+
+  @override
+  void didUpdateWidget(covariant CourseJourneyScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.engine == widget.engine) return;
+    oldWidget.engine.removeListener(_handleEngineChanged);
+    _observedLocationKey = engine.locationKey;
+    _lessonSceneComplete = false;
+    engine.addListener(_handleEngineChanged);
+  }
+
+  @override
+  void dispose() {
+    engine.removeListener(_handleEngineChanged);
+    super.dispose();
+  }
+
+  void _handleEngineChanged() {
+    final locationKey = engine.locationKey;
+    if (locationKey == _observedLocationKey) return;
+    _observedLocationKey = locationKey;
+    if (_lessonSceneComplete) {
+      setState(() => _lessonSceneComplete = false);
+    }
+  }
+
+  void _completeLessonScene() {
+    if (_lessonSceneComplete || !mounted) return;
+    setState(() => _lessonSceneComplete = true);
+  }
 
   Future<void> _completeMissionForTesting() async {
     try {
@@ -113,7 +152,7 @@ final class _CourseJourneyScreenState extends State<CourseJourneyScreen> {
     ];
   }
 
-  Widget _lessonScene() {
+  Widget _lessonScene({required VoidCallback onComplete}) {
     final scene = engine.scene;
     if (scene == null) return const SizedBox.shrink();
     final lines = _characterLinesFor(scene);
@@ -130,8 +169,9 @@ final class _CourseJourneyScreenState extends State<CourseJourneyScreen> {
       engine: engine,
       lines: lines,
       illustration: engine.illustration,
-      onComplete: () {},
+      onComplete: onComplete,
       continuationLabel: 'Continuar para os exercícios',
+      continuationFocusOrder: 0,
       narrationControls: ({cues}) => _narrationControls(cues: cues),
     );
   }
@@ -158,6 +198,7 @@ final class _CourseJourneyScreenState extends State<CourseJourneyScreen> {
       key: ValueKey('keyboard-${widget.engine.locationKey}'),
       onNavigate: () => unawaited(widget.engine.stopNarration()),
       onAnnounce: widget.engine.courseAudio.speakText,
+      orderedTraversal: widget.engine.stage == JourneyStage.lesson,
       child: Focus(
         canRequestFocus: false,
         onKeyEvent: _handleKeyEvent,
@@ -173,33 +214,46 @@ final class _CourseJourneyScreenState extends State<CourseJourneyScreen> {
               final courseTheme = DvxCourseThemes.resolve(
                 widget.engine.course.themeId,
               ).resolve(preference);
+              final lessonHasNarratedScene =
+                  widget.engine.stage == JourneyStage.lesson &&
+                  _characterLinesFor(widget.engine.scene).isNotEmpty;
+              final canShowLessonContent =
+                  !lessonHasNarratedScene || _lessonSceneComplete;
               return DvxGameScaffold(
                 courseTheme: courseTheme,
                 bottomNavigationBar:
-                    widget.engine.stage == JourneyStage.lesson ||
-                        widget.engine.stage == JourneyStage.exercise
+                    widget.engine.stage == JourneyStage.exercise ||
+                        widget.engine.stage == JourneyStage.lesson
                     ? Builder(
                         builder: (context) =>
-                            _missionFooter(context) ?? const SizedBox.shrink(),
+                            _missionFooter(
+                              context,
+                              autofocus: canShowLessonContent,
+                            ) ??
+                            const SizedBox.shrink(),
                       )
                     : null,
                 leading: widget.engine.canGoBack
-                    ? KeyboardNavigationLabel(
-                        label: switch (widget.engine.stage) {
-                          JourneyStage.exercise => 'Voltar à missão',
-                          JourneyStage.lesson ||
-                          JourneyStage.moduleCompletion => 'Voltar ao módulo',
-                          _ => 'Voltar ao curso',
-                        },
-                        child: IconButton(
-                          onPressed: widget.engine.back,
-                          tooltip: switch (widget.engine.stage) {
+                    ? _focusOrderIfLesson(
+                        5,
+                        KeyboardNavigationLabel(
+                          label: switch (widget.engine.stage) {
                             JourneyStage.exercise => 'Voltar à missão',
                             JourneyStage.lesson ||
                             JourneyStage.moduleCompletion => 'Voltar ao módulo',
                             _ => 'Voltar ao curso',
                           },
-                          icon: const Icon(Icons.arrow_back),
+                          child: IconButton(
+                            onPressed: widget.engine.back,
+                            tooltip: switch (widget.engine.stage) {
+                              JourneyStage.exercise => 'Voltar à missão',
+                              JourneyStage.lesson ||
+                              JourneyStage.moduleCompletion =>
+                                'Voltar ao módulo',
+                              _ => 'Voltar ao curso',
+                            },
+                            icon: const Icon(Icons.arrow_back),
+                          ),
                         ),
                       )
                     : null,
@@ -216,10 +270,13 @@ final class _CourseJourneyScreenState extends State<CourseJourneyScreen> {
                 actions: widget.engine.stage == JourneyStage.exercise
                     ? const <Widget>[]
                     : [
-                        DvxThemeSelector(
-                          preference: preference,
-                          onSelected: _selectTheme,
-                          onAnnounce: widget.engine.courseAudio.speakText,
+                        _focusOrderIfLesson(
+                          6,
+                          DvxThemeSelector(
+                            preference: preference,
+                            onSelected: _selectTheme,
+                            onAnnounce: widget.engine.courseAudio.speakText,
+                          ),
                         ),
                       ],
                 body: Builder(
@@ -258,12 +315,16 @@ final class _CourseJourneyScreenState extends State<CourseJourneyScreen> {
                                     height: context.courseTheme.spacing.md,
                                   ),
                                 ],
-                                if (widget.engine.stage == JourneyStage.lesson)
-                                  _lessonScene(),
                                 ...switch (widget.engine.stage) {
                                   JourneyStage.course => _course(context),
                                   JourneyStage.module => _module(context),
-                                  JourneyStage.lesson => _lesson(context),
+                                  JourneyStage.lesson => [
+                                    _lessonScene(
+                                      onComplete: _completeLessonScene,
+                                    ),
+                                    if (canShowLessonContent)
+                                      ..._lesson(context),
+                                  ],
                                   JourneyStage.moduleCompletion => [
                                     _ModuleCompletion(
                                       engine: widget.engine,
@@ -407,8 +468,17 @@ final class _CourseJourneyScreenState extends State<CourseJourneyScreen> {
       canReplay: canReplay,
       onReplay: () => unawaited(replay()),
       onStop: () => unawaited(engine.stopNarration()),
+      firstFocusOrder: engine.stage == JourneyStage.lesson ? 2 : null,
     );
   }
+
+  Widget _focusOrderIfLesson(int order, Widget child) =>
+      engine.stage == JourneyStage.lesson
+      ? FocusTraversalOrder(
+          order: NumericFocusOrder(order.toDouble()),
+          child: child,
+        )
+      : child;
 
   List<Widget> _module(BuildContext context) {
     final spacing = context.courseTheme.spacing;
@@ -453,7 +523,7 @@ final class _CourseJourneyScreenState extends State<CourseJourneyScreen> {
     ];
   }
 
-  Widget? _missionFooter(BuildContext context) {
+  Widget? _missionFooter(BuildContext context, {required bool autofocus}) {
     final spacing = context.courseTheme.spacing;
     final lesson = engine.lesson!;
     final pending = engine.pendingIn(lesson);
@@ -490,14 +560,17 @@ final class _CourseJourneyScreenState extends State<CourseJourneyScreen> {
               mainAxisSize: MainAxisSize.min,
               children: [
                 if (engine.stage == JourneyStage.lesson && target != null)
-                  KeyboardNavigationLabel(
-                    label: label,
-                    child: ElevatedButton.icon(
-                      autofocus: true,
-                      onPressed: () =>
-                          engine.openExercise(engine.module!, lesson, target),
-                      icon: const Icon(Icons.play_arrow),
-                      label: Text(label),
+                  _focusOrderIfLesson(
+                    4,
+                    KeyboardNavigationLabel(
+                      label: label,
+                      child: ElevatedButton.icon(
+                        autofocus: autofocus,
+                        onPressed: () =>
+                            engine.openExercise(engine.module!, lesson, target),
+                        icon: const Icon(Icons.play_arrow),
+                        label: Text(label),
+                      ),
                     ),
                   ),
                 if (showTestAction) ...[

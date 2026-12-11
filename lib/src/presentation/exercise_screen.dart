@@ -184,116 +184,120 @@ final class _ExerciseScreenState extends State<ExerciseScreen>
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    SingleChildScrollView(child: 
-                    Material(
-                      color: Theme.of(dialogContext).colorScheme.surface,
-                      elevation: 6,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(
-                          dialogContext.courseTheme.radius.xl,
+                    SingleChildScrollView(
+                      child: Material(
+                        color: Theme.of(dialogContext).colorScheme.surface,
+                        elevation: 6,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(
+                            dialogContext.courseTheme.radius.xl,
+                          ),
+                          side: BorderSide(
+                            color: Theme.of(dialogContext).colorScheme.tertiary,
+                            width: 3,
+                          ),
                         ),
-                        side: BorderSide(
-                          color: Theme.of(dialogContext).colorScheme.tertiary,
-                          width: 3,
-                        ),
-                      ),
-                      child: Padding(
-                        padding: EdgeInsets.all(
-                          dialogContext.courseTheme.spacing.xl,
-                        ),
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Text(
-                              'Prática pausada',
-                              style: Theme.of(dialogContext)
-                                  .textTheme
-                                  .titleLarge,
-                              textAlign: TextAlign.center,
-                            ),
-                            SizedBox(
-                              height: dialogContext.courseTheme.spacing.md,
-                            ),
-                            Text(
-                              _pauseInstruction,
-                              textAlign: TextAlign.center,
-                            ),
-                            SizedBox(
-                              height: dialogContext.courseTheme.spacing.md,
-                            ),
-                            StatefulBuilder(
-                              builder: (context, setDialogState) => Column(
-                                children: [
-                                  if (!_pauseHelpExpanded)
-                                    KeyboardNavigationLabel(
-                                      label: 'Abrir Ajuda',
-                                      child: TextButton.icon(
-                                        focusNode: _pauseHelpFocusNode,
-                                        style: TextButton.styleFrom(
-                                          padding: EdgeInsets.all(
-                                            dialogContext
-                                                .courseTheme
-                                                .spacing
-                                                .md,
-                                          ),
-                                          shape: RoundedRectangleBorder(
-                                            borderRadius: BorderRadius.circular(
+                        child: Padding(
+                          padding: EdgeInsets.all(
+                            dialogContext.courseTheme.spacing.xl,
+                          ),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(
+                                'Prática pausada',
+                                style: Theme.of(dialogContext)
+                                    .textTheme
+                                    .titleLarge,
+                                textAlign: TextAlign.center,
+                              ),
+                              SizedBox(
+                                height: dialogContext.courseTheme.spacing.md,
+                              ),
+                              ExcludeSemantics(
+                                child: Text(
+                                  _pauseInstruction,
+                                  textAlign: TextAlign.center,
+                                ),
+                              ),
+                              SizedBox(
+                                height: dialogContext.courseTheme.spacing.md,
+                              ),
+                              StatefulBuilder(
+                                builder: (context, setDialogState) => Column(
+                                  children: [
+                                    if (!_pauseHelpExpanded)
+                                      KeyboardNavigationLabel(
+                                        label: 'Abrir Ajuda',
+                                        child: TextButton.icon(
+                                          focusNode: _pauseHelpFocusNode,
+                                          style: TextButton.styleFrom(
+                                            padding: EdgeInsets.all(
                                               dialogContext
                                                   .courseTheme
-                                                  .radius
+                                                  .spacing
                                                   .md,
                                             ),
+                                            shape: RoundedRectangleBorder(
+                                              borderRadius:
+                                                  BorderRadius.circular(
+                                                    dialogContext
+                                                        .courseTheme
+                                                        .radius
+                                                        .md,
+                                                  ),
+                                            ),
+                                          ),
+                                          onPressed: () {
+                                            setDialogState(
+                                              () => _pauseHelpExpanded = true,
+                                            );
+                                            WidgetsBinding.instance
+                                                .addPostFrameCallback((_) {
+                                                  if (mounted &&
+                                                      _showingPauseDialog) {
+                                                    unawaited(
+                                                      _focusPauseDialogControl(
+                                                        _pauseDialogFocusOrder
+                                                            .first,
+                                                      ),
+                                                    );
+                                                  }
+                                                });
+                                          },
+                                          label: const Text('Abrir Ajuda'),
+                                        ),
+                                      ),
+                                    if (_pauseHelpExpanded)
+                                      ConstrainedBox(
+                                        constraints: BoxConstraints(
+                                          maxHeight:
+                                              MediaQuery.sizeOf(dialogContext)
+                                                  .height *
+                                              0.3,
+                                        ),
+                                        child: SingleChildScrollView(
+                                          child: Column(
+                                            children: [
+                                              for (final (index, shortcut)
+                                                  in _pauseHelpShortcuts
+                                                      .indexed)
+                                                _pauseHelpButton(
+                                                  dialogContext,
+                                                  shortcut,
+                                                  _pauseShortcutFocusNodes[index],
+                                                ),
+                                            ],
                                           ),
                                         ),
-                                        onPressed: () {
-                                          setDialogState(
-                                            () => _pauseHelpExpanded = true,
-                                          );
-                                          WidgetsBinding.instance
-                                              .addPostFrameCallback((_) {
-                                                if (mounted &&
-                                                    _showingPauseDialog) {
-                                                  unawaited(
-                                                    _focusPauseDialogControl(
-                                                      _pauseDialogFocusOrder
-                                                          .first,
-                                                    ),
-                                                  );
-                                                }
-                                              });
-                                        },
-                                        label: const Text('Abrir Ajuda'),
                                       ),
-                                    ),
-                                  if (_pauseHelpExpanded)
-                                    ConstrainedBox(
-                                      constraints: BoxConstraints(
-                                        maxHeight:
-                                            MediaQuery.sizeOf(dialogContext)
-                                                .height *
-                                            0.3,
-                                      ),
-                                      child: SingleChildScrollView(
-                                        child: Column(
-                                          children: [
-                                            for (final (index, shortcut)
-                                                in _pauseHelpShortcuts.indexed)
-                                              _pauseHelpButton(
-                                                dialogContext,
-                                                shortcut,
-                                                _pauseShortcutFocusNodes[index],
-                                              ),
-                                          ],
-                                        ),
-                                      ),
-                                    ),
-                                ],
+                                  ],
+                                ),
                               ),
-                            ),
-                          ],
+                            ],
+                          ),
                         ),
                       ),
-                    ),
                     ),
                     FractionalTranslation(
                       translation: const Offset(0, -0.5),
