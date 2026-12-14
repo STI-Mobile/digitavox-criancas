@@ -593,7 +593,10 @@ final class _ExerciseScreenState extends State<ExerciseScreen>
         keyboard.isMetaPressed) {
       return KeyEventResult.ignored;
     }
-    final input = _inputInterpreter.interpret(event);
+    final input = _inputInterpreter.interpret(
+      event,
+      expectedCharacter: _viewModel.expectedCharacter,
+    );
     if (input == null) return KeyEventResult.ignored;
     if (_viewModel.isPaused) return KeyEventResult.handled;
     unawaited(widget.engine.stopNarration());
