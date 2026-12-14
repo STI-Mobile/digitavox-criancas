@@ -133,6 +133,11 @@ O Fastlane é uma dependência de ferramentas, fixada em `Gemfile.lock`; não é
 dependência embarcada no aplicativo. Ele prepara a assinatura e publica o IPA.
 O build continua sendo executado pelo Flutter, com SwiftPM.
 
+Para gerar IPA de distribuição, use Xcode 27 ou posterior com o SDK do iOS 27
+ou posterior. Confira o SDK ativo com `xcrun --sdk iphoneos --show-sdk-version`.
+O job de TestFlight usa o runner `xcode-27` e verifica a versão do SDK antes
+de iniciar o build.
+
 ```sh
 make setup-ios
 make test-ios-tooling

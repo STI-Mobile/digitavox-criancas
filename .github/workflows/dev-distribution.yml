@@ -99,7 +99,7 @@ jobs:
     needs: quality_gate
     # Repository variable: environment variables are not available to job-level if.
     if: vars.IOS_DISTRIBUTION_ENABLED == 'true'
-    runs-on: macos-latest
+    runs-on: xcode-27
     timeout-minutes: 45
     environment: distribution-dev
     env:
@@ -116,6 +116,17 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+
+      - name: Verify iOS SDK for App Store Connect
+        shell: bash
+        run: |
+          xcodebuild -version
+          sdk_version="$(xcrun --sdk iphoneos --show-sdk-version)"
+          echo "iOS SDK: $sdk_version"
+          if ! [[ "$sdk_version" =~ ^[0-9]+([.][0-9]+)*$ ]] || (( ${sdk_version%%.*} < 27 )); then
+            echo "::error::App Store Connect distribution requires iOS SDK 27 or later (Xcode 27 or later)."
+            exit 1
+          fi
 
       - name: Configure Flutter
         uses: subosito/flutter-action@v2
