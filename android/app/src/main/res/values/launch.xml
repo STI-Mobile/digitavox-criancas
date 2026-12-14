@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="launch_sky">#300820</color>
+    <dimen name="launch_width">315dp</dimen>
+    <dimen name="launch_height">560dp</dimen>
+</resources>

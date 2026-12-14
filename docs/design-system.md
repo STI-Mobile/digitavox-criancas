@@ -12,6 +12,12 @@ Brand Digitavox/USP + tema do aplicativo + tema do curso
 
 Os SVGs mestres dos ícones do app ficam em [`assets/icons`](../assets/icons). A arte padrão gera os PNGs do catálogo iOS `AppIcon` e dos `mipmap` Android em `src/main/res`. A arte com a faixa DEV gera os PNGs de `AppIcon-dev` e de `src/dev/res`, os caminhos que a configuração de flavors usa para `dev`. Ao atualizar a arte, rasterize cada SVG separadamente, mantendo a proporção quadrada e as dimensões declaradas no catálogo iOS e em cada densidade Android.
 
+### Tela de abertura
+
+Os dois flavors compartilham a arte vertical de 941 × 1672 px. No iOS, o storyboard ajusta a imagem à tela preservando a proporção. O catálogo `LaunchImage` usa 314 × 558, 628 × 1116 e 942 × 1674 px para 1x, 2x e 3x.
+
+No Android, `launch_art.png` usa 315 × 560 dp de mdpi a xxxhdpi. Em paisagem, a arte ocupa 162 × 288 dp. O Android 12 ou superior exibe primeiro a abertura do sistema com o ícone do flavor sobre o fundo vinho. A arte completa fica no fundo da janela até o Flutter desenhar o primeiro quadro. A duração depende da inicialização do app.
+
 ## Tema do aplicativo
 
 `DvxAppTheme.resolve` produz um `ThemeData` Material 3 para:
