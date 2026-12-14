@@ -15,6 +15,7 @@ import 'package:digitavox_criancas/src/presentation/design_system/components/dvx
 import 'package:digitavox_criancas/src/presentation/design_system/course_theme/course_theme.dart';
 import 'package:digitavox_criancas/src/presentation/keyboard_navigation.dart';
 import 'package:digitavox_criancas/src/presentation/scene_screen.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -67,6 +68,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Começar curso'));
     await tester.pumpAndSettle();
+    await _continueScene(tester);
     await tester.ensureVisible(find.text('Começar missão'));
     await tester.tap(find.text('Começar missão'));
     await tester.pumpAndSettle();
@@ -83,6 +85,11 @@ void main() {
     expect(find.byType(CourseScene), findsNothing);
     expect(find.byType(Image), findsNothing);
     expect(find.text('Ouvir apresentação'), findsOneWidget);
+    expect(find.text('Exercícios da missão'), findsNothing);
+    expect(find.text('Começar missão'), findsOneWidget);
+    await tester.tap(find.text('Continuar'));
+    await tester.pumpAndSettle();
+    expect(find.text('Exercícios da missão'), findsOneWidget);
     await tester.ensureVisible(find.text('Começar missão'));
     await tester.tap(find.text('Começar missão'));
     await tester.pumpAndSettle();
@@ -108,6 +115,92 @@ void main() {
     expect(find.byType(DvxKeyPrompt), findsNothing);
     expect(find.byType(Image), findsNothing);
     expect(_focusedLabel(), 'Próximo exercício');
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets(
+    'mission start stays available and is announced during the scene',
+    (tester) async {
+      await pumpJourney(tester);
+      engine.resume();
+      await tester.pumpAndSettle();
+
+      expect(find.byType(SceneScreen), findsOneWidget);
+      expect(find.text('Começar missão'), findsOneWidget);
+      expect(find.text('Exercícios da missão'), findsNothing);
+
+      final visited = <String?>[];
+      final cancellationsBeforeContinueFocus = audio.events
+          .where((event) => event == 'cancel')
+          .length;
+      final continueContext = tester.element(
+        find.descendant(
+          of: find.byKey(const ValueKey('continue-to-course')),
+          matching: find.text('Continuar'),
+        ),
+      );
+      Focus.of(continueContext).requestFocus();
+      await tester.pumpAndSettle();
+      expect(_focusedLabel(), 'Continuar para os exercícios');
+      expect(
+        audio.events.where((event) => event == 'cancel').length,
+        greaterThan(cancellationsBeforeContinueFocus),
+      );
+      expect(
+        audio.playedCues.whereType<SpeechCue>().last.text,
+        'Continuar para os exercícios',
+      );
+      visited.add(_focusedLabel());
+
+      for (var attempt = 1; attempt < 6; attempt++) {
+        await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+        await tester.pumpAndSettle();
+        visited.add(_focusedLabel());
+      }
+
+      expect(visited, [
+        'Continuar para os exercícios',
+        'Ouvir apresentação',
+        'Parar áudio',
+        'Começar missão',
+        'Voltar ao módulo',
+        'Alterar tema visual. Escuro',
+      ]);
+      expect(
+        audio.playedCues.whereType<SpeechCue>().map((cue) => cue.text),
+        contains('Começar missão'),
+      );
+      expect(find.text('Exercícios da missão'), findsNothing);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets('mission exercises announce their labels on hover', (
+    tester,
+  ) async {
+    await pumpJourney(tester);
+    engine.resume();
+    await tester.pumpAndSettle();
+    await _continueScene(tester);
+
+    expect(find.text('Exercícios da missão'), findsOneWidget);
+    expect(find.byType(ExpansionTile), findsNothing);
+
+    final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+    await mouse.addPointer(location: Offset.zero);
+    addTearDown(mouse.removePointer);
+    for (final (index, exercise) in engine.lesson!.exercises.indexed) {
+      final title = '${index + 1}. ${exercise.title}';
+      final tile = find.widgetWithText(OutlinedButton, title);
+      expect(tile, findsOneWidget);
+      await tester.ensureVisible(tile);
+      await mouse.moveTo(tester.getCenter(tile));
+      await tester.pumpAndSettle();
+      expect(
+        audio.playedCues.whereType<SpeechCue>().last.text,
+        startsWith(title),
+      );
+    }
     expect(tester.takeException(), isNull);
   });
 
@@ -167,6 +260,29 @@ void main() {
     await tester.pumpAndSettle();
     expect(engine.session!.isPaused, isFalse);
     expect(find.text('Prática pausada'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Android back dismisses pause help and resumes practice', (
+    tester,
+  ) async {
+    await pumpJourney(tester);
+    await startMission(tester);
+    await tester.tap(find.text('Ajuda F1'));
+    await tester.pumpAndSettle();
+
+    expect(engine.session!.isPaused, isTrue);
+    expect(find.text('F1 - retomar a prática'), findsOneWidget);
+
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+
+    expect(find.text('Prática pausada'), findsNothing);
+    expect(engine.session!.isPaused, isFalse);
+    expect(
+      FocusManager.instance.primaryFocus?.debugLabel,
+      'entrada do exercício',
+    );
     expect(tester.takeException(), isNull);
   });
 
@@ -570,6 +686,7 @@ void main() {
       );
       engine.resume();
       await tester.pumpAndSettle();
+      await _continueScene(tester);
       final start = find.widgetWithText(ElevatedButton, 'Começar missão');
       expect(tester.getRect(start).bottom, lessThanOrEqualTo(800));
       expect(tester.getRect(start).top, greaterThanOrEqualTo(0));
@@ -622,6 +739,17 @@ void main() {
     expect(find.byType(FittedBox), findsNothing);
     expect(tester.takeException(), isNull);
   });
+}
+
+Future<void> _continueScene(WidgetTester tester) async {
+  for (var attempt = 0; attempt < 8; attempt++) {
+    final continueButton = find.text('Continuar');
+    if (continueButton.evaluate().isEmpty) return;
+    await tester.ensureVisible(continueButton);
+    await tester.tap(continueButton);
+    await tester.pumpAndSettle();
+  }
+  expect(find.text('Continuar'), findsNothing);
 }
 
 String? _focusedLabel() => FocusManager.instance.primaryFocus?.context

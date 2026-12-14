@@ -44,6 +44,7 @@ final class _ExerciseScreenState extends State<ExerciseScreen>
   late final FocusNode _pauseHelpFocusNode;
   late final FocusNode _pauseResumeFocusNode;
   late final List<FocusNode> _pauseShortcutFocusNodes;
+  Route<dynamic>? _pauseDialogRoute;
   final _guidanceKey = GlobalKey(debugLabel: 'apoio do exercício');
   var _wasInterrupted = false;
   var _showingPauseDialog = false;
@@ -166,144 +167,171 @@ final class _ExerciseScreenState extends State<ExerciseScreen>
     try {
       final dialog = showDialog<void>(
         context: context,
-        builder: (dialogContext) => Semantics(
-          container: true,
-          explicitChildNodes: true,
-          liveRegion: true,
-          label: _pauseInstruction,
-          child: Focus(
-            onKeyEvent: _handlePauseDialogKey,
-            child: Dialog(
-              backgroundColor: Colors.transparent,
-              elevation: 0,
-              shadowColor: Colors.transparent,
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Material(
-                    color: Theme.of(dialogContext).colorScheme.surface,
-                    elevation: 6,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(32),
-                      side: BorderSide(
-                        color: Theme.of(dialogContext).colorScheme.tertiary,
-                        width: 3,
-                      ),
-                    ),
-                    child: Padding(
-                      padding: const EdgeInsets.all(32),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(
-                            'Prática pausada',
-                            style: Theme.of(dialogContext).textTheme.titleLarge,
-                            textScaler: TextScaler.linear(1.45),
-                            textAlign: TextAlign.center,
+        builder: (dialogContext) {
+          _pauseDialogRoute = ModalRoute.of(dialogContext);
+          return Semantics(
+            container: true,
+            explicitChildNodes: true,
+            liveRegion: true,
+            label: _pauseInstruction,
+            child: Focus(
+              onKeyEvent: _handlePauseDialogKey,
+              child: Dialog(
+                backgroundColor: Colors.transparent,
+                elevation: 0,
+                shadowColor: Colors.transparent,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    SingleChildScrollView(
+                      child: Material(
+                        color: Theme.of(dialogContext).colorScheme.surface,
+                        elevation: 6,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(
+                            dialogContext.courseTheme.radius.xl,
                           ),
-                          const SizedBox(height: 16),
-                          Text(_pauseInstruction, textAlign: TextAlign.center),
-                          const SizedBox(height: 16),
-                          StatefulBuilder(
-                            builder: (context, setDialogState) => Column(
-                              children: [
-                                if (!_pauseHelpExpanded)
-                                  KeyboardNavigationLabel(
-                                    label: 'Abrir Ajuda',
-                                    child: TextButton.icon(
-                                      focusNode: _pauseHelpFocusNode,
-                                      style: TextButton.styleFrom(
-                                        padding: EdgeInsets.all(
-                                          dialogContext.courseTheme.spacing.md,
+                          side: BorderSide(
+                            color: Theme.of(dialogContext).colorScheme.tertiary,
+                            width: 3,
+                          ),
+                        ),
+                        child: Padding(
+                          padding: EdgeInsets.all(
+                            dialogContext.courseTheme.spacing.xl,
+                          ),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(
+                                'Prática pausada',
+                                style: Theme.of(dialogContext)
+                                    .textTheme
+                                    .titleLarge,
+                                textAlign: TextAlign.center,
+                              ),
+                              SizedBox(
+                                height: dialogContext.courseTheme.spacing.md,
+                              ),
+                              ExcludeSemantics(
+                                child: Text(
+                                  _pauseInstruction,
+                                  textAlign: TextAlign.center,
+                                ),
+                              ),
+                              SizedBox(
+                                height: dialogContext.courseTheme.spacing.md,
+                              ),
+                              StatefulBuilder(
+                                builder: (context, setDialogState) => Column(
+                                  children: [
+                                    if (!_pauseHelpExpanded)
+                                      KeyboardNavigationLabel(
+                                        label: 'Abrir Ajuda',
+                                        child: TextButton.icon(
+                                          focusNode: _pauseHelpFocusNode,
+                                          style: TextButton.styleFrom(
+                                            padding: EdgeInsets.all(
+                                              dialogContext
+                                                  .courseTheme
+                                                  .spacing
+                                                  .md,
+                                            ),
+                                            shape: RoundedRectangleBorder(
+                                              borderRadius:
+                                                  BorderRadius.circular(
+                                                    dialogContext
+                                                        .courseTheme
+                                                        .radius
+                                                        .md,
+                                                  ),
+                                            ),
+                                          ),
+                                          onPressed: () {
+                                            setDialogState(
+                                              () => _pauseHelpExpanded = true,
+                                            );
+                                            WidgetsBinding.instance
+                                                .addPostFrameCallback((_) {
+                                                  if (mounted &&
+                                                      _showingPauseDialog) {
+                                                    unawaited(
+                                                      _focusPauseDialogControl(
+                                                        _pauseDialogFocusOrder
+                                                            .first,
+                                                      ),
+                                                    );
+                                                  }
+                                                });
+                                          },
+                                          label: const Text('Abrir Ajuda'),
                                         ),
-                                        shape: RoundedRectangleBorder(
-                                          borderRadius: BorderRadius.circular(
-                                            dialogContext.courseTheme.radius.md,
+                                      ),
+                                    if (_pauseHelpExpanded)
+                                      ConstrainedBox(
+                                        constraints: BoxConstraints(
+                                          maxHeight:
+                                              MediaQuery.sizeOf(dialogContext)
+                                                  .height *
+                                              0.3,
+                                        ),
+                                        child: SingleChildScrollView(
+                                          child: Column(
+                                            children: [
+                                              for (final (index, shortcut)
+                                                  in _pauseHelpShortcuts
+                                                      .indexed)
+                                                _pauseHelpButton(
+                                                  dialogContext,
+                                                  shortcut,
+                                                  _pauseShortcutFocusNodes[index],
+                                                ),
+                                            ],
                                           ),
                                         ),
                                       ),
-                                      onPressed: () {
-                                        setDialogState(
-                                          () => _pauseHelpExpanded = true,
-                                        );
-                                        WidgetsBinding.instance
-                                            .addPostFrameCallback((_) {
-                                              if (mounted &&
-                                                  _showingPauseDialog) {
-                                                unawaited(
-                                                  _focusPauseDialogControl(
-                                                    _pauseDialogFocusOrder
-                                                        .first,
-                                                  ),
-                                                );
-                                              }
-                                            });
-                                      },
-                                      label: const Text('Abrir Ajuda'),
-                                    ),
-                                  ),
-                                if (_pauseHelpExpanded)
-                                  ConstrainedBox(
-                                    constraints: BoxConstraints(
-                                      maxHeight:
-                                          MediaQuery.sizeOf(dialogContext)
-                                              .height *
-                                          0.3,
-                                    ),
-                                    child: SingleChildScrollView(
-                                      child: Column(
-                                        children: [
-                                          for (final (index, shortcut)
-                                              in _pauseHelpShortcuts.indexed)
-                                            _pauseHelpButton(
-                                              dialogContext,
-                                              shortcut,
-                                              _pauseShortcutFocusNodes[index],
-                                            ),
-                                        ],
-                                      ),
-                                    ),
-                                  ),
-                              ],
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                  FractionalTranslation(
-                    translation: const Offset(0, -0.5),
-                    child: Center(
-                      child: KeyboardNavigationLabel(
-                        label: 'Retomar a prática',
-                        child: TextButton(
-                          focusNode: _pauseResumeFocusNode,
-                          autofocus: true,
-                          style: TextButton.styleFrom(
-                            backgroundColor: Theme.of(dialogContext)
-                                .colorScheme
-                                .tertiary,
-                            foregroundColor: Theme.of(dialogContext)
-                                .colorScheme
-                                .onTertiary,
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(
-                                dialogContext.courseTheme.radius.md,
+                                  ],
+                                ),
                               ),
-                            ),
+                            ],
                           ),
-                          onPressed: _resumePractice,
-                          child: const Text('Retomar'),
                         ),
                       ),
                     ),
-                  ),
-                ],
+                    FractionalTranslation(
+                      translation: const Offset(0, -0.5),
+                      child: Center(
+                        child: KeyboardNavigationLabel(
+                          label: 'Retomar a prática',
+                          child: TextButton(
+                            focusNode: _pauseResumeFocusNode,
+                            autofocus: true,
+                            style: TextButton.styleFrom(
+                              backgroundColor: Theme.of(dialogContext)
+                                  .colorScheme
+                                  .tertiary,
+                              foregroundColor: Theme.of(dialogContext)
+                                  .colorScheme
+                                  .onTertiary,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(
+                                  dialogContext.courseTheme.radius.md,
+                                ),
+                              ),
+                            ),
+                            onPressed: _resumePractice,
+                            child: const Text('Retomar'),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
-          ),
-        ),
+          );
+        },
       );
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted && _showingPauseDialog) {
@@ -311,8 +339,17 @@ final class _ExerciseScreenState extends State<ExerciseScreen>
         }
       });
       await dialog;
+      if (mounted &&
+          _viewModel.isPaused &&
+          _viewModel.status != ExerciseSessionStatus.completed) {
+        widget.engine.resumePractice();
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) _keyboardFocusNode.requestFocus();
+        });
+      }
     } finally {
       _showingPauseDialog = false;
+      _pauseDialogRoute = null;
       _pauseHelpExpanded = false;
     }
   }
@@ -359,6 +396,11 @@ final class _ExerciseScreenState extends State<ExerciseScreen>
   }
 
   void _resumePractice() {
+    final dialogRoute = _pauseDialogRoute;
+    if (!_showingPauseDialog || dialogRoute == null || !dialogRoute.isCurrent) {
+      return;
+    }
+    _showingPauseDialog = false;
     widget.engine.resumePractice();
     Navigator.of(context, rootNavigator: true).pop();
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -410,9 +452,9 @@ final class _ExerciseScreenState extends State<ExerciseScreen>
   Future<void> _focusPauseDialogControl(
     ({FocusNode node, String label}) control,
   ) async {
-    await widget.engine.stopNarration();
     if (!mounted || !_showingPauseDialog) return;
     control.node.requestFocus();
+    await widget.engine.stopNarration();
     final focusContext = control.node.context;
     if (focusContext != null && focusContext.mounted) {
       await Scrollable.ensureVisible(focusContext);

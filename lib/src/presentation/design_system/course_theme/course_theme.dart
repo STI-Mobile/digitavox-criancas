@@ -29,16 +29,23 @@ final class DvxCourseSpacing {
 
 @immutable
 final class DvxCourseRadius {
-  const DvxCourseRadius({this.sm = 8, this.md = 16, this.lg = 24});
+  const DvxCourseRadius({
+    this.sm = 8,
+    this.md = 16,
+    this.lg = 24,
+    this.xl = 32,
+  });
 
   final double sm;
   final double md;
   final double lg;
+  final double xl;
 
   DvxCourseRadius lerp(DvxCourseRadius other, double t) => DvxCourseRadius(
     sm: _lerp(sm, other.sm, t),
     md: _lerp(md, other.md, t),
     lg: _lerp(lg, other.lg, t),
+    xl: _lerp(xl, other.xl, t),
   );
 }
 

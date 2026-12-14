@@ -49,15 +49,21 @@ final class DvxAppSpacing extends ThemeExtension<DvxAppSpacing> {
 
 @immutable
 final class DvxAppRadius extends ThemeExtension<DvxAppRadius> {
-  const DvxAppRadius({this.sm = 8, this.md = 16, this.lg = 24});
+  const DvxAppRadius({this.sm = 8, this.md = 16, this.lg = 24, this.xl = 32});
 
   final double sm;
   final double md;
   final double lg;
+  final double xl;
 
   @override
-  DvxAppRadius copyWith({double? sm, double? md, double? lg}) =>
-      DvxAppRadius(sm: sm ?? this.sm, md: md ?? this.md, lg: lg ?? this.lg);
+  DvxAppRadius copyWith({double? sm, double? md, double? lg, double? xl}) =>
+      DvxAppRadius(
+        sm: sm ?? this.sm,
+        md: md ?? this.md,
+        lg: lg ?? this.lg,
+        xl: xl ?? this.xl,
+      );
 
   @override
   DvxAppRadius lerp(covariant DvxAppRadius? other, double t) {
@@ -66,6 +72,7 @@ final class DvxAppRadius extends ThemeExtension<DvxAppRadius> {
       sm: sm + (other.sm - sm) * t,
       md: md + (other.md - md) * t,
       lg: lg + (other.lg - lg) * t,
+      xl: xl + (other.xl - xl) * t,
     );
   }
 }
