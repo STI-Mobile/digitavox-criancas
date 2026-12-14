@@ -14,6 +14,8 @@ Schema 4 exige escolhas explícitas de prática, estrelas, teclas, vocabulário,
 
 Todo cue de áudio que declara `asset` também declara `fallback`. Falas usam `fallback: "text"` e incluem o texto correspondente para preservá-lo caso o áudio não possa ser reproduzido; SFX e música usam `fallback: "silent"`.
 
+Recursos `type: "a11y"` são falas gravadas para controles e orientações da interface, não falas de personagem. Eles exigem `text`, `speaker`, `asset` e `fallback: "text"`; o coordenador toca o asset e usa o texto apenas se a reprodução falhar.
+
 Schema 5 mantém as escolhas explícitas do schema 4 e normaliza as cenas em linhas com personagem e referências a recursos canônicos de áudio. O parser continua aceitando schema 4 e converte as cenas legadas ao modelo atual antes de expor o curso.
 
 Schema 4 permitia recursos de fala (`type: "speech"`) sem `speaker`; schema 5 exige `speaker` em todo recurso de fala. Nas linhas de cena, esse valor deve corresponder ao `characterId`. A leitura de schema 4 continua compatível: o parser infere um `speaker` ausente pelo personagem da linha, inclusive pelo `characterId` de fallback das cenas legadas. Recursos de fala fora de linhas de cena permanecem sem speaker apenas no caminho legado. O parser não inventa personagens: uma cena legada sem personagem identificável continua sendo rejeitada. Ao migrar um catálogo para schema 5, declare `speaker` explicitamente em cada fala.

@@ -34,7 +34,8 @@ final class CourseAudioOrchestrator {
 
     return List<AudioCue>.unmodifiable([
       for (final cue in declaredCues)
-        if (cue.type == ContentAudioCueType.speech)
+        if (cue.type == ContentAudioCueType.speech ||
+            cue.type == ContentAudioCueType.a11y)
           SpeechCue(
             id: cue.id,
             text: cue.text ?? '',
@@ -54,10 +55,11 @@ final class CourseAudioOrchestrator {
               id: cue.id,
               asset: cue.asset!,
             ),
-            ContentAudioCueType.speech => SpeechCue(
+            ContentAudioCueType.speech || ContentAudioCueType.a11y => SpeechCue(
               id: cue.id,
               text: cue.text ?? '',
               audioAsset: cue.asset,
+              speaker: cue.speaker,
             ),
           },
     ]);

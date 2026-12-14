@@ -23,6 +23,7 @@ enum CourseAudioEvent { start, correctInput, incorrectInput, completed }
 
 enum ContentAudioCueType {
   speech,
+  a11y,
   sfx,
   music;
 
@@ -81,7 +82,8 @@ final class ContentAudioCue {
       );
     }
     final validPendingFallback = switch (type) {
-      ContentAudioCueType.speech => fallback == ContentAudioFallback.text,
+      ContentAudioCueType.speech ||
+      ContentAudioCueType.a11y => fallback == ContentAudioFallback.text,
       ContentAudioCueType.sfx =>
         fallback == ContentAudioFallback.silent ||
             fallback == ContentAudioFallback.systemClick,
@@ -99,18 +101,29 @@ final class ContentAudioCue {
       );
     }
     if (fallback == ContentAudioFallback.text &&
-        (type != ContentAudioCueType.speech || text == null)) {
+        ((type != ContentAudioCueType.speech &&
+                type != ContentAudioCueType.a11y) ||
+            text == null)) {
       throw const CourseContentFormatException(
-        'Fallback text exige speech com texto.',
+        'Fallback text exige speech ou a11y com texto.',
       );
     }
 
     if (asset != null) _validateAudioAsset(asset);
     switch (type) {
-      case ContentAudioCueType.speech:
+      case ContentAudioCueType.speech || ContentAudioCueType.a11y:
         if (text == null && asset == null) {
           throw const CourseContentFormatException(
-            'Um cue speech precisa de text ou asset.',
+            'Um cue de fala precisa de text ou asset.',
+          );
+        }
+        if (type == ContentAudioCueType.a11y &&
+            (text == null ||
+                speaker == null ||
+                fallback != ContentAudioFallback.text ||
+                (!pending && asset == null))) {
+          throw const CourseContentFormatException(
+            'Um cue a11y exige text, speaker, asset e fallback text.',
           );
         }
       case ContentAudioCueType.sfx || ContentAudioCueType.music:
