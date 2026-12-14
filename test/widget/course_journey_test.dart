@@ -555,6 +555,19 @@ void main() {
       expect(select.getSemanticsData().hasAction(SemanticsAction.tap), isTrue);
       await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
       await tester.pumpAndSettle();
+      expect(_focusedLabel(), 'Aprender com Bia');
+      expect((audio.playedCues.last as SpeechCue).text, 'Aprender com Bia');
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowUp);
+      await tester.pumpAndSettle();
+      expect(_focusedLabel(), 'Aprender com Ana');
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+      await tester.pumpAndSettle();
+      expect(_focusedLabel(), 'Excluir perfil de Ana');
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowLeft);
+      await tester.pumpAndSettle();
+      expect(_focusedLabel(), 'Aprender com Ana');
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.pumpAndSettle();
       expect(_focusedLabel(), 'Excluir perfil de Ana');
       final delete = tester.getSemantics(
         find.bySemanticsLabel('Excluir perfil de Ana'),

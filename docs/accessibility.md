@@ -18,7 +18,9 @@ Acessibilidade é uma restrição de arquitetura e critério de aceite. A interf
 
 ## Navegação com teclado físico
 
-- Nos menus de perfis, curso, módulo e lição, seta para baixo/Tab avança e seta para cima/Shift + Tab retorna, em ordem de controles. A navegação é circular, ignora ações desabilitadas e traz a seleção para a área visível, inclusive com texto ampliado. Enter e espaço acionam os controles nativos.
+- Na seleção de perfis, ↑ e ↓ percorrem os nomes e Criar novo perfil. → acessa Excluir e ← volta ao nome. Tab e Shift + Tab percorrem todos os controles.
+- Nos exercícios no iOS, quando a atividade pede Ç, a posição física ABNT2 à direita do L também é aceita se o sistema enviar ponto e vírgula, dois-pontos ou nenhum caractere.
+- Nos menus de curso, módulo e lição, seta para baixo/Tab avança e seta para cima/Shift + Tab retorna, em ordem de controles. A navegação é circular, ignora ações desabilitadas e traz a seleção para a área visível, inclusive com texto ampliado. Enter e espaço acionam os controles nativos.
 - Começar/retomar curso abre a apresentação da missão, com foco na ação principal. Ao iniciar a atividade, o foco vai explicitamente à entrada após o layout; não é necessário ativar um teclado por ação adicional.
 - Setas e F1–F8 consultam a atividade somente enquanto a entrada possui foco primário. F2 informa letra e dedo; F3 soletra o restante; F4 fala o restante; F5 repete a apresentação; F6 repete a atividade; F7 informa a hora; F8 consulta estatísticas. O mapa conhecido do curso define as consultas, e a ajuda usa os mesmos dados. Tab acessa os controles; nessas ações, setas navegam e espaço/Enter não contam como digitação.
 - Ao concluir, foco sai da entrada para a ação principal do resultado: próxima atividade/missão, conclusão do módulo ou praticar novamente. Estatísticas completas ficam no Diário de bordo, cuja abertura/fechamento deve preservar foco previsível. Escape cancela a prática e retorna à missão; o botão Pausar conserva a sessão em memória. Sair informa que a atividade atual recomeçará ao retornar.
