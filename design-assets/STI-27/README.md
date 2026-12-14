@@ -19,7 +19,7 @@ Origem: [STI-27](https://linear.app/acme-mobo/issue/STI-27/consolidar-conteudo-p
 Conferi o conteúdo do app (exploradores_espaciais.json, versão 8130b85) com o storyboard de 10/07/2026: as 9 missões, as 25 falas e as regras gerais estão iguais. Obrigada pelo cuidado! Seguem os ajustes sugeridos, abertos a conversa:
 
 1. `module1-overview`: aprovada.
-2. `zero1-ajuda`: sugestão de dividir em duas partes (primeiro F1, F2, F3, F4, F7 e Esc; ao apertar F1 de novo, as demais).
+2. `zero1-ajuda`: sugestão de dividir em duas partes (primeiro F1, F2, F3, F4, F6 e Esc; ao apertar F1 de novo, as demais).
 3. `zero1-ajuda-erros`: trocar "pressione F1" por "tecle F1".
 4. Missão 1.0 sem espaço: mantida.
 5. Tamanho das missões: manter até o teste com crianças.

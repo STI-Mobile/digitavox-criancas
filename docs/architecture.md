@@ -15,7 +15,7 @@ O projeto adota MVVM pragmático: apresentação → aplicação → domínio. A
 
 ## Conteúdo e jornada
 
-`CourseCatalogDocument` lê schemas 2, 3 e 4. Schema 4 exige configuração concreta da prática, referências canônicas, critérios, pré-requisitos e optionalidade. Campos desconhecidos, capacidades sem executor, referências inválidas, ciclos e conteúdo fora das teclas/corpus declarados são rejeitados antes da UI. Consulte [content-model.md](content-model.md), [course.schema.json](course.schema.json) e ADR 0005.
+`CourseCatalogDocument` lê schemas 2, 3, 4 e 5. Schema 4 é normalizado para o modelo atual; schema 5 declara recursos de áudio canônicos e cenas em linhas. Ambos exigem configuração concreta da prática, referências canônicas, critérios, pré-requisitos e optionalidade. Campos desconhecidos, capacidades sem executor, referências inválidas, ciclos e conteúdo fora das teclas/corpus declarados são rejeitados antes da UI. Consulte [content-model.md](content-model.md), [course.schema.json](course.schema.json) e ADR 0005.
 
 O storyboard fornecido pelo usuário é a autoridade para Exploradores Espaciais; as imagens são referências visuais. Assets sonoros em produção são explicitamente pendentes. Fixtures técnicas permanecem distintas do conteúdo do curso. A composição atual ainda limita o catálogo ao modo debug por `DevelopmentCourseCatalog`; esta alteração não habilita distribuição release nem importação remota.
 

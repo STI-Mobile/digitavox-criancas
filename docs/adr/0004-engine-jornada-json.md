@@ -17,7 +17,7 @@ Toda transição descarta a sessão antiga antes de enviar o evento da nova etap
 
 O avanço é automático entre exercícios executáveis da mesma lição, depois que todas as repetições definidas pelo conteúdo terminam. Entre lições, o engine apresenta a introdução da próxima lição e aguarda uma ação explícita. Tipos ainda sem executor ficam visíveis como indisponíveis e não recebem conclusão. Todas as lições permanecem consultáveis pela hierarquia, inclusive as sem atividades executáveis. A retomada usa o progresso salvo e não toca narrativas de etapas que não foram abertas.
 
-O executor textual cobre `key`, `keySequence`, `word` e `phrase`. Ele consome uma posição mesmo quando a tecla está errada, preserva estatísticas da sessão e expõe os atalhos de consulta F1–F9 e setas adotados pelo Digitavox adulto. O JSON determina texto, repetições, ordem, cenas, áudio e personagens. A camada de apresentação apenas encaminha teclas e renderiza o estado.
+O executor textual cobre `key`, `keySequence`, `word` e `phrase`. Ele consome uma posição mesmo quando a tecla está errada, preserva estatísticas da sessão e expõe os atalhos de consulta F1–F8 e setas adotados pelo Digitavox adulto. O JSON determina texto, repetições, ordem, cenas, áudio e personagens. A camada de apresentação apenas encaminha teclas e renderiza o estado.
 
 ## Consequências
 
