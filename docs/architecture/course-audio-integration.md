@@ -48,6 +48,19 @@ Ao incorporar mídia pronta, remover o estado pendente e incluir um asset real e
 
 `CourseAudioOrchestrator.resolve` converte recursos em `SpeechCue`, `SfxCue`, `MusicCue` ou `ClickCue` técnico autorizado. Se um evento de input não possui configuração alguma, o fallback genérico do orquestrador permanece disponível. Um recurso declarado com `silent` é uma escolha explícita e não deve cair nesse fallback por ter sido filtrado. Lista de reprodução vazia não impede a ação pedagógica.
 
+### Gravações que faltam no Módulo 1
+
+Além das falas com `pending: true`, os itens abaixo não têm gravação nem recurso declarado no catálogo e são falados por TTS:
+
+| Grupo | O que falta gravar | Para usar a gravação |
+|---|---|---|
+| Teclas | A, S, D, G, H, K, L, Ç e barra de espaço (só F e J estão gravadas) | Declarar `tecla-<caractere>` no catálogo; definir antes um ID para o espaço, que hoje seria `tecla-` seguido de um espaço |
+| Dedos | Mínimo, anelar e médio de cada mão, polegar e os complementos “um passo à direita” (G) e “um passo à esquerda” (H) | Declarar o recurso e associá-lo ao dedo em `_nextKeyCueIds` |
+| Conclusão | “Exercício concluído. Continue para o próximo exercício.” | Declarar o recurso e usá-lo em `_narrateCompletion`, que hoje chama o TTS diretamente |
+| Botões | Começar curso, Começar missão, Próximo exercício, Próxima missão, Praticar novamente, Ouvir diário de bordo, Voltar ao módulo, Concluir módulo, Ver recompensas do módulo e Rever cerimônia | Declarar um recurso `a11y` com o mesmo texto do botão |
+
+A apresentação do exercício e os atalhos que soletram só usam gravações quando todas as teclas da sequência as têm; se faltar uma, a frase inteira é falada por TTS. Por isso, em A S D F G, a gravação do F toca apenas como eco da tecla digitada.
+
 ## Ajuda, resultado e cerimônia
 
 A sessão produz o estado da tecla, posição, excesso de erros e estatísticas. O engine usa `practice.helpCues` e `excessiveErrorsCues` para ajuda canônica. No módulo, o limiar é três erros consecutivos e F6 repete o exercício. Não usar falas desatualizadas de quatro erros ou F5 como repetição.
