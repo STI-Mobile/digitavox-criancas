@@ -48,6 +48,8 @@ O TTS usa as APIs dos sistemas operacionais por um `MethodChannel` encapsulado e
 
 Não foi adicionada dependência. A implementação nativa preserva Swift Package Manager no iOS; `flutter_tts` não foi adotado porque a versão avaliada não oferece integração SwiftPM. Idioma, velocidade, tom, volume e identificador opcional de voz ficam centralizados em `SpeechConfiguration`, com `pt-BR` como idioma padrão.
 
+No Android, o motor de voz é um serviço separado, que pode cair ou ser atualizado com o app aberto. Quando uma fala não pode ser iniciada, o adaptador nativo abre uma nova conexão, reaplica a configuração e repete essa fala. `stop` ou uma fala mais recente descarta a que estava à espera. Se a conexão falhar ou não responder em 5 segundos, a fala termina com erro e a próxima tenta conectar de novo.
+
 ## SFX e Music
 
 SFX usa exclusivamente `SfxPlayer`. Assets seguem `play`; `ClickCue` segue `playClick`, que usa `SystemSoundType.click` na infraestrutura. O padrão original do app é um clique para acerto e dois cliques separados por 120 ms para erro. O clique já emitido não pode ser interrompido, mas cancelamento ou nova reprodução invalida o segundo pulso pendente. O volume do clique é controlado pelo sistema. Uma falha é propagada como `AudioServiceException` e nunca aciona TTS.
