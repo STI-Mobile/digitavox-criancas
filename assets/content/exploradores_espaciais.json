@@ -1189,7 +1189,7 @@
         {
           "id": "m1c0-zero1",
           "type": "speech",
-          "text": "Bip! Zero Um na escuta, computador de bordo da Aurora! Digite as teclas... com toques suaves e precisos. Sem força... e sem deixar a tecla pressionada. Se eu apitar... foi tecla errada. Siga em frente! Não tente apagar. E, se precisar de ajuda, tecle... F1. Para eu soletrar o que falta, tecle... F3. E para repetir o exercício, tecle... F7.",
+          "text": "Bip! Zero Um na escuta, computador de bordo da Aurora! Digite as teclas... com toques suaves e precisos. Sem força... e sem deixar a tecla pressionada. Se eu apitar... foi tecla errada. Siga em frente! Não tente apagar. E, se precisar de ajuda, tecle... F1. Para eu soletrar o que falta, tecle... seta para direita. E para repetir o exercício, tecle... seta para cima.",
           "speaker": "zero1",
           "asset": "assets/audio/demo/zero1/m1c0-zero1.wav",
           "fallback": "text"
