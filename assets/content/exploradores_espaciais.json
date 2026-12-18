@@ -1227,17 +1227,17 @@
         {
           "id": "m1c2-stella",
           "type": "speech",
-          "text": "A asa esquerda da Aurora continua apagada. O código de energia dela usa as cinco teclas da sua mão esquerda. Cada vez que você digita o código completo, um propulsor acende. Estou vendo daqui da ponte: capriche, cadete.",
+          "text": "Ah, cadete... a asa esquerda da Aurora continua apagada. Mas tenho uma boa notícia! O código de energia dela usa as cinco teclas da sua mão esquerda. Cada vez que você digita o código completo, um propulsor acende! Estou vendo daqui da ponte... capriche, cadete!",
           "speaker": "stella",
-          "pending": true,
+          "asset": "assets/audio/demo/stella/m1c2-stella.mp3",
           "fallback": "text"
         },
         {
           "id": "m1c2-zero1",
           "type": "speech",
-          "text": "Código da asa esquerda: A, S, D, F, G. Mínimo no A, anelar no S, médio no D, indicador no F; o G também é do indicador, um passo à direita. Depois da última letra, barra de espaço com o polegar direito.",
+          "text": "Bip-bop! Código da asa esquerda chegando! Preste atenção nas letras. A. Ésse. Dê. Éfe. Gê. Mínimo no A. Anelar no ésse. Médio no dê. Indicador no éfe. E o gê? O gê também é do indicador. Ele dá um passinho para a direita... tipo dança de robô! Bip! Depois da última letra, barra de espaço com o polegar direito.",
           "speaker": "zero1",
-          "pending": true,
+          "asset": "assets/audio/demo/zero1/m1c2-zero1.mp3",
           "fallback": "text"
         },
         {
@@ -1249,17 +1249,17 @@
         {
           "id": "m1c3-stella",
           "type": "speech",
-          "text": "Asa esquerda brilhando! Agora a direita. O código dela usa as cinco teclas da sua mão direita, incluindo uma tecla que quase ninguém conhece pelo tato: o cê-cedilha, no cantinho, com o dedo mínimo. Poucos cadetes dominam essa tecla logo no primeiro dia.",
+          "text": "Asa esquerda brilhando! Agora a direita! O código dela usa as cinco teclas da sua mão direita... incluindo uma tecla que quase ninguém conhece pelo tato: o cê-cedilha, no cantinho, com o dedo mínimo. Poucos cadetes dominam essa tecla logo no primeiro dia... mas eu aposto em você!",
           "speaker": "stella",
-          "pending": true,
+          "asset": "assets/audio/demo/stella/m1c3-stella.mp3",
           "fallback": "text"
         },
         {
           "id": "m1c3-zero1",
           "type": "speech",
-          "text": "Código da asa direita: H, J, K, L, cê-cedilha. O H é do indicador, um passo à esquerda do J. Depois da última letra, barra de espaço com o polegar esquerdo.",
+          "text": "Bip! Agora a asa direita! Preste atenção nas letras. Agá. Jota. Cá. Éle. Cê-cedilha. O agá é do indicador, um passo à esquerda do jota. E o cê-cedilha mora lá no cantinho, com o dedo mínimo. Ele é tímido... mas é gente boa! Depois da última letra, barra de espaço com o polegar esquerdo. Bip-bop!",
           "speaker": "zero1",
-          "pending": true,
+          "asset": "assets/audio/demo/zero1/m1c3-zero1.mp3",
           "fallback": "text"
         },
         {
@@ -1271,17 +1271,17 @@
         {
           "id": "m1c4-stella",
           "type": "speech",
-          "text": "As duas asas têm energia, mas estão fora de ritmo. Se uma empurra mais que a outra, a Aurora voa em círculos. Digite os dois códigos em sequência, sem pressa: sincronia vale mais que velocidade.",
+          "text": "Hmm... as duas asas têm energia, mas estão fora de ritmo. Se uma empurra mais que a outra, a Aurora voa em círculos! Digite os dois códigos em sequência, sem pressa. Sincronia vale mais que velocidade!",
           "speaker": "stella",
-          "pending": true,
+          "asset": "assets/audio/demo/stella/m1c4-stella.mp3",
           "fallback": "text"
         },
         {
           "id": "m1c4-zero1",
           "type": "speech",
-          "text": "Sequência de sincronização: código esquerdo, espaço, código direito. Depois, os dois de trás para frente. Dica: volte os indicadores para F e J sempre que se perder. Para terminar, um reparo fino: as teclas G e H são as únicas sem dedo morador. Treine a ponte dos indicadores comigo: F, G, F, espaço, J, H, J.",
+          "text": "Atenção, cadete! Hora de sincronizar as asas. Senão a Aurora voa em círculos... e eu fico tonto! Primeiro o código esquerdo, espaço, e o código direito. Depois, os dois de trás para frente. Se se perder, volte os indicadores para o éfe e o jota. É a nossa casa. Agora um segredo: o gê e o agá são as únicas teclas sem dedo morador. Vamos visitar as duas. Éfe. Gê. Éfe. Espaço. Jota. Agá. Jota. Bip!",
           "speaker": "zero1",
-          "pending": true,
+          "asset": "assets/audio/demo/zero1/m1c4-zero1.mp3",
           "fallback": "text"
         },
         {
@@ -1293,17 +1293,17 @@
         {
           "id": "m1c5-stella",
           "type": "speech",
-          "text": "Cadete, os códigos acordaram um sistema antigo da Aurora: o banco de palavras de energia. São palavras pequenas, mas estão em quase toda frase da língua portuguesa. Com elas, a nave começa a formar pensamentos.",
+          "text": "Cadete, olha só! Os códigos acordaram um sistema antigo da Aurora: o banco de palavras de energia! São palavras pequenas, mas estão em quase toda frase da língua portuguesa. Com elas, a nave começa a formar pensamentos!",
           "speaker": "stella",
-          "pending": true,
+          "asset": "assets/audio/demo/stella/m1c5-stella.mp3",
           "fallback": "text"
         },
         {
           "id": "m1c5-zero1",
           "type": "speech",
-          "text": "Agora eu falo a palavra e você digita, sem soletrar. Palavras de hoje: a, as, da, das. Todas moram na sua linha base. Espaço depois de cada palavra. Se tiver dúvida de uma letra, tecle F3 e eu soletro.",
+          "text": "Bip-bop! Mudança de programa! Agora eu falo a palavra inteira, e você digita sem soletrar. Palavras de hoje. A. As. Da. Das. Todas moram na sua linha base. Espaço depois de cada palavra. Se uma letra fugir da memória, tecle éfe três, e eu soletro. Meus circuitos adoram soletrar!",
           "speaker": "zero1",
-          "pending": true,
+          "asset": "assets/audio/demo/zero1/m1c5-zero1.mp3",
           "fallback": "text"
         },
         {
@@ -1315,17 +1315,17 @@
         {
           "id": "m1c6-stella",
           "type": "speech",
-          "text": "O banco de energia quer palavras maiores. Repare: asas é a palavra favorita da Aurora, por motivos óbvios.",
+          "text": "O banco de energia quer palavras maiores! Repare: asas é a palavra favorita da Aurora... por motivos óbvios!",
           "speaker": "stella",
-          "pending": true,
+          "asset": "assets/audio/demo/stella/m1c6-stella.mp3",
           "fallback": "text"
         },
         {
           "id": "m1c6-zero1",
           "type": "speech",
-          "text": "Palavras de hoje: ah, fala, sala, asas. Duas mãos trabalhando juntas. Se tiver dúvida de uma letra, tecle F3 e eu soletro.",
+          "text": "Palavras de hoje... ah... fala... sala... asas. Asas! Minha palavra favorita... depois de parafuso, claro. As duas mãos trabalham juntas. Se tiver dúvida de uma letra, tecle éfe três, e eu soletro. Bip!",
           "speaker": "zero1",
-          "pending": true,
+          "asset": "assets/audio/demo/zero1/m1c6-zero1.mp3",
           "fallback": "text"
         },
         {
@@ -1337,17 +1337,17 @@
         {
           "id": "m1c7-stella",
           "type": "speech",
-          "text": "A Academia quer notícias nossas. Vamos transmitir as primeiras mensagens da Aurora reativada. São curtas, mas são as primeiras palavras que a base vai ouvir de você, cadete.",
+          "text": "A Academia quer notícias nossas! Vamos transmitir as primeiras mensagens da Aurora reativada. São curtas, mas são as primeiras palavras que a base vai ouvir de você, cadete!",
           "speaker": "stella",
-          "pending": true,
+          "asset": "assets/audio/demo/stella/m1c7-stella.mp3",
           "fallback": "text"
         },
         {
           "id": "m1c7-zero1",
           "type": "speech",
-          "text": "Mensagem tem duas palavras e um espaço no meio. Eu falo a mensagem completa, você digita palavra por palavra. Barra de espaço também no final, para transmitir.",
+          "text": "Bip-bop! Preparando o transmissor... Cada mensagem tem duas palavras, e um espaço no meio. Eu falo a mensagem completa... e você digita palavra por palavra. No final, mais uma barra de espaço, para transmitir. Zum! Lá vai a mensagem para a base!",
           "speaker": "zero1",
-          "pending": true,
+          "asset": "assets/audio/demo/zero1/m1c7-zero1.mp3",
           "fallback": "text"
         },
         {
@@ -1359,41 +1359,41 @@
         {
           "id": "m1c8-stella",
           "type": "speech",
-          "text": "Chegou a hora, cadete. A Prova do Cadete mistura tudo o que você aprendeu: códigos das asas e mensagens de energia. Se o console responder bem, a Aurora decola hoje. Estou orgulhosa de você. Vamos.",
+          "text": "Chegou a hora, cadete! A Prova do Cadete mistura tudo o que você aprendeu: códigos das asas e mensagens de energia. Se o console responder bem, a Aurora decola hoje! Estou orgulhosa de você. Vamos!",
           "speaker": "stella",
-          "pending": true,
+          "asset": "assets/audio/demo/stella/m1c8-stella.mp3",
           "fallback": "text"
         },
         {
           "id": "m1c8-zero1",
           "type": "speech",
-          "text": "Protocolo de decolagem carregado. Sequência mista, atenção ao que eu falar: pode ser código soletrado ou mensagem inteira. Boa sorte, cadete. Bip!",
+          "text": "Protocolo de decolagem... carregado! Meus parafusos estão tremendo de emoção. Sequência mista. Atenção ao que eu falar... pode ser código soletrado... ou mensagem inteira. Boa sorte, cadete. Eu confio em você. Bip!",
           "speaker": "zero1",
-          "pending": true,
+          "asset": "assets/audio/demo/zero1/m1c8-zero1.mp3",
           "fallback": "text"
         },
         {
           "id": "m1c10-stella",
           "type": "speech",
-          "text": "Última chamada antes da viagem: a Corrida de Energia! Todas as palavras do banco, uma atrás da outra, no ritmo dos propulsores. Mostre para a galáxia a velocidade de um Cadete de Bronze.",
+          "text": "Última chamada antes da viagem: a Corrida de Energia! Todas as palavras do banco, uma atrás da outra, no ritmo dos propulsores! Mostre para a galáxia a velocidade de um Cadete de Bronze!",
           "speaker": "stella",
-          "pending": true,
+          "asset": "assets/audio/demo/stella/m1c10-stella.mp3",
           "fallback": "text"
         },
         {
           "id": "m1c9-stella-a",
           "type": "speech",
-          "text": "Cadete, protocolo aprovado! Motores... acionar. Sinta o chão vibrar: a Aurora está decolando pela primeira vez desde a tempestade. E tem mais uma surpresa. Quando os sistemas voltaram, os sensores encontraram três passageiros escondidos no hangar: três aliens que se abrigaram aqui durante a tempestade. Eles ainda não falam a nossa língua, o Tradutor Galáctico segue desligado, mas cada um tem uma voz própria. Ouça.",
+          "text": "Cadete, protocolo aprovado! Motores... acionar! Sinta o chão vibrar: a Aurora está decolando pela primeira vez desde a tempestade! E tem mais uma surpresa! Quando os sistemas voltaram, os sensores encontraram três passageiros escondidos no hangar: três aliens que se abrigaram aqui durante a tempestade! Eles ainda não falam a nossa língua, porque o Tradutor Galáctico segue desligado, mas cada um tem uma voz própria. Ouça!",
           "speaker": "stella",
-          "pending": true,
+          "asset": "assets/audio/demo/stella/m1c9-stella-a.mp3",
           "fallback": "text"
         },
         {
           "id": "m1c9-stella-b",
           "type": "speech",
-          "text": "Blib-Blub, Zorp e Nebulon: os três primeiros resgatados da Operação Grande Resgate, salvos por você. Pelo seu desempenho, a Academia concede o distintivo de Cadete de Bronze. No próximo módulo, vamos ligar o Tradutor Galáctico e finalmente entender o que eles têm para contar. Descanse, cadete. Você merece.",
+          "text": "Blib-Blub, Zorp e Nebulon: os três primeiros resgatados da Operação Grande Resgate, salvos por você! Pelo seu desempenho, a Academia concede o distintivo de Cadete de Bronze! No próximo módulo, vamos ligar o Tradutor Galáctico e finalmente entender o que eles têm para contar! Descanse, cadete. Você merece!",
           "speaker": "stella",
-          "pending": true,
+          "asset": "assets/audio/demo/stella/m1c9-stella-b.mp3",
           "fallback": "text"
         },
         {
@@ -1437,25 +1437,25 @@
         {
           "id": "stella-2estrela",
           "type": "speech",
-          "text": "Excelente pilotagem! Duas estrelas para você.",
+          "text": "Excelente pilotagem! Duas estrelas para você!",
           "speaker": "stella",
-          "pending": true,
+          "asset": "assets/audio/demo/stella/stella-2estrela.mp3",
           "fallback": "text"
         },
         {
           "id": "stella-3estrela",
           "type": "speech",
-          "text": "Perfeito! Nem um desvio de rota. Três estrelas, cadete!",
+          "text": "Perfeito! Nem um desvio de rota! Três estrelas, cadete!",
           "speaker": "stella",
-          "pending": true,
+          "asset": "assets/audio/demo/stella/stella-3estrela.mp3",
           "fallback": "text"
         },
         {
           "id": "zero1-diario-intro",
           "type": "speech",
-          "text": "Relatório de voo do ZERO-1:",
+          "text": "Bip-bop! Relatório de voo do Zero Um... calculando... calculando... pronto!",
           "speaker": "zero1",
-          "pending": true,
+          "asset": "assets/audio/demo/zero1/zero1-diario-intro.mp3",
           "fallback": "text"
         },
         {
