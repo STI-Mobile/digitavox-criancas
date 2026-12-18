@@ -291,6 +291,41 @@ void main() {
     },
   );
 
+  testWidgets('scene continuation uses its recorded narration', (tester) async {
+    final audio = RecordingAudioGuidance();
+    await _pumpDemo(
+      tester,
+      repository: _createRepository(),
+      catalog: JourneyFixtureCatalog(
+        jsonDecode(
+          File('assets/content/exploradores_espaciais.json').readAsStringSync(),
+        ) as Map<String, Object?>,
+      ),
+      audio: audio,
+    );
+
+    Future<void> focusContinuation() async {
+      Focus.of(tester.element(find.text('Continuar'))).requestFocus();
+      await tester.pumpAndSettle();
+    }
+
+    await focusContinuation();
+    var cue = audio.playedCues.whereType<SpeechCue>().last;
+    expect(cue.id, 'btn-continuar-fala-zero1');
+    expect(
+      cue.audioAsset,
+      'assets/audio/a11y/botoes/btn-continuar-fala-zero1.wav',
+    );
+
+    await tester.ensureVisible(find.text('Continuar'));
+    await tester.tap(find.text('Continuar'));
+    await tester.pumpAndSettle();
+    await focusContinuation();
+    cue = audio.playedCues.whereType<SpeechCue>().last;
+    expect(cue.id, 'btn-continuar');
+    expect(cue.audioAsset, 'assets/audio/a11y/botoes/btn-continuar.wav');
+  });
+
   testWidgets(
     'test profile can complete a mission without entering its exercises',
     (tester) async {
