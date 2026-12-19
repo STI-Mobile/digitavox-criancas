@@ -1,6 +1,8 @@
 package br.usp.digitavox_criancas
 
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.speech.tts.TextToSpeech
 import android.speech.tts.UtteranceProgressListener
 import io.flutter.embedding.android.FlutterActivity
@@ -32,11 +34,15 @@ class MainActivity : FlutterActivity() {
 
 private class NativeTextToSpeechHandler(
     private val activity: MainActivity,
-) : MethodChannel.MethodCallHandler, TextToSpeech.OnInitListener {
+) : MethodChannel.MethodCallHandler {
+    private val mainHandler = Handler(Looper.getMainLooper())
     private var tts: TextToSpeech? = null
     private var initialized = false
     private var initializationResult: MethodChannel.Result? = null
     private var activeSpeechResult: MethodChannel.Result? = null
+    private var pendingSpeech: String? = null
+    private var connecting = false
+    private var connectionId = 0
     private var configuration: SpeechConfiguration? = null
 
     override fun onMethodCall(call: MethodCall, result: MethodChannel.Result) {
@@ -73,35 +79,64 @@ private class NativeTextToSpeechHandler(
             return
         }
         initializationResult = result
-        tts = TextToSpeech(activity, this)
+        connect()
     }
 
-    override fun onInit(status: Int) {
-        activity.runOnUiThread {
-            val result = initializationResult
-            initializationResult = null
-            if (status != TextToSpeech.SUCCESS) {
-                result?.error("tts_unavailable", "System TTS initialization failed", status)
-                return@runOnUiThread
-            }
-            initialized = true
-            tts?.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
-                override fun onStart(utteranceId: String?) = Unit
-
-                override fun onDone(utteranceId: String?) = completeSpeech()
-
-                @Deprecated("Deprecated in Java")
-                override fun onError(utteranceId: String?) = failSpeech("tts_error")
-
-                override fun onError(utteranceId: String?, errorCode: Int) =
-                    failSpeech("tts_error_$errorCode")
-
-                override fun onStop(utteranceId: String?, interrupted: Boolean) =
-                    completeSpeech()
-            })
-            applyConfiguration()
-            result?.success(null)
+    /** Opens a new engine connection; callbacks from replaced ones are ignored. */
+    private fun connect() {
+        val id = ++connectionId
+        connecting = true
+        initialized = false
+        tts?.shutdown()
+        tts = null
+        mainHandler.postDelayed({
+            if (id == connectionId && connecting) failConnection(null)
+        }, CONNECTION_TIMEOUT_MS)
+        // Posting keeps a synchronous failure callback behind the assignment.
+        tts = TextToSpeech(activity) { status ->
+            mainHandler.post { if (id == connectionId) onConnected(status) }
         }
+    }
+
+    private fun failConnection(status: Int?) {
+        ++connectionId
+        connecting = false
+        initialized = false
+        tts?.shutdown()
+        tts = null
+        pendingSpeech = null
+        initializationResult?.error("tts_unavailable", "System TTS initialization failed", status)
+        initializationResult = null
+        failSpeech("tts_unavailable")
+    }
+
+    private fun onConnected(status: Int) {
+        if (status != TextToSpeech.SUCCESS) {
+            failConnection(status)
+            return
+        }
+        connecting = false
+        initialized = true
+        tts?.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
+            override fun onStart(utteranceId: String?) = Unit
+
+            override fun onDone(utteranceId: String?) = completeSpeech()
+
+            @Deprecated("Deprecated in Java")
+            override fun onError(utteranceId: String?) = failSpeech("tts_error")
+
+            override fun onError(utteranceId: String?, errorCode: Int) =
+                failSpeech("tts_error_$errorCode")
+
+            override fun onStop(utteranceId: String?, interrupted: Boolean) =
+                completeSpeech()
+        })
+        applyConfiguration()
+        initializationResult?.success(null)
+        initializationResult = null
+        val text = pendingSpeech ?: return
+        pendingSpeech = null
+        if (!startSpeech(text)) failSpeech("tts_start_failed")
     }
 
     private fun applyConfiguration() {
@@ -122,8 +157,7 @@ private class NativeTextToSpeechHandler(
     }
 
     private fun speak(call: MethodCall, result: MethodChannel.Result) {
-        val engine = tts
-        if (!initialized || engine == null) {
+        if (configuration == null) {
             result.error("tts_unavailable", "System TTS is not initialized", null)
             return
         }
@@ -134,20 +168,35 @@ private class NativeTextToSpeechHandler(
         }
         stop()
         activeSpeechResult = result
+        if (initialized && startSpeech(text)) return
+        // Android drops the binding when the engine is updated or crashes.
+        pendingSpeech = text
+        if (!connecting) connect()
+    }
+
+    private fun startSpeech(text: String): Boolean {
+        val engine = tts ?: return false
         val params = Bundle().apply {
             putFloat(TextToSpeech.Engine.KEY_PARAM_VOLUME, configuration?.volume ?: 1.0f)
         }
-        val status = engine.speak(text, TextToSpeech.QUEUE_FLUSH, params, UUID.randomUUID().toString())
-        if (status == TextToSpeech.ERROR) failSpeech("tts_start_failed")
+        return engine.speak(
+            text,
+            TextToSpeech.QUEUE_FLUSH,
+            params,
+            UUID.randomUUID().toString(),
+        ) == TextToSpeech.SUCCESS
     }
 
     private fun stop() {
-        tts?.stop()
+        pendingSpeech = null
+        if (initialized) tts?.stop()
         completeSpeech()
     }
 
     fun dispose() {
         stop()
+        ++connectionId
+        connecting = false
         initializationResult?.error("tts_disposed", "TTS disposed during initialization", null)
         initializationResult = null
         tts?.shutdown()
@@ -169,6 +218,10 @@ private class NativeTextToSpeechHandler(
             activeSpeechResult = null
             result?.error(code, "System TTS playback failed", null)
         }
+    }
+
+    private companion object {
+        const val CONNECTION_TIMEOUT_MS = 5_000L
     }
 }
 

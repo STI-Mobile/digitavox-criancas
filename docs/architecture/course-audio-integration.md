@@ -44,9 +44,22 @@ Recursos ainda não produzidos declaram `pending: true` e não apontam para um a
 
 O fallback de erro é útil à prática sem visão, mas continua acompanhado por feedback textual e semântico. Volume/silenciamento do sistema e reprodução física exigem verificação no dispositivo. Música/aliens/sensores não recebem esse clique técnico como substituição.
 
-Ao incorporar mídia pronta, remover o estado pendente e incluir um asset real em `assets/audio/`, declarado no bundle. Há gravações WAV para `m1c0-stella`, `m1c0-zero1`, `m1c1-zero1`, `stella-1estrela` e `zero1-ajuda-erros`, nos diretórios de Stella e ZERO-1 em `assets/audio/demo/`. O asset `m1c0-zero1` diz que a repetição é F7; o catálogo atualizado usa F6 e mantém o texto canônico como fallback. `m1c1-stella` e as demais mídias continuam pendentes; não há gravação pronta para essa fala da primeira missão. Os textos canônicos das falas gravadas foram ajustados à interpretação, incluindo pausas e a pronúncia “Zero Um”; o texto continua disponível para acessibilidade e como fallback se a reprodução do asset falhar. O catálogo não implementa players. O conteúdo não pode injetar caminhos fora da raiz permitida nem código executável.
+Ao incorporar mídia pronta, remover o estado pendente e incluir um asset real em `assets/audio/`, declarado no bundle. As falas de Stella e ZERO-1 do Módulo 1 têm gravação em `assets/audio/demo/stella/` e `assets/audio/demo/zero1/`: WAV em `m1c0-*`, `m1c1-*`, `stella-1estrela` e `zero1-ajuda-erros`, e MP3 nas demais. `m1c0-zero1` orienta F1 para ajuda, seta para direita para o restante e seta para cima para repetir o exercício. Continuam pendentes apenas `module1-overview` e `zero1-ajuda`, que usam texto/TTS. Os textos canônicos das falas gravadas foram ajustados à interpretação, incluindo pausas e a pronúncia “Zero Um”; o texto continua disponível para acessibilidade e como fallback se a reprodução do asset falhar. O catálogo não implementa players. O conteúdo não pode injetar caminhos fora da raiz permitida nem código executável.
 
 `CourseAudioOrchestrator.resolve` converte recursos em `SpeechCue`, `SfxCue`, `MusicCue` ou `ClickCue` técnico autorizado. Se um evento de input não possui configuração alguma, o fallback genérico do orquestrador permanece disponível. Um recurso declarado com `silent` é uma escolha explícita e não deve cair nesse fallback por ter sido filtrado. Lista de reprodução vazia não impede a ação pedagógica.
+
+### Gravações que faltam no Módulo 1
+
+Além das falas com `pending: true`, os itens abaixo não têm gravação nem recurso declarado no catálogo e são falados por TTS:
+
+| Grupo | O que falta gravar | Para usar a gravação |
+|---|---|---|
+| Teclas | A, S, D, G, H, K, L, Ç e barra de espaço (só F e J estão gravadas) | Declarar `tecla-<caractere>` no catálogo; definir antes um ID para o espaço, que hoje seria `tecla-` seguido de um espaço |
+| Dedos | Mínimo, anelar e médio de cada mão, polegar e os complementos “um passo à direita” (G) e “um passo à esquerda” (H) | Declarar o recurso e associá-lo ao dedo em `_nextKeyCueIds` |
+| Conclusão | “Exercício concluído. Continue para o próximo exercício.” | Declarar o recurso e usá-lo em `_narrateCompletion`, que hoje chama o TTS diretamente |
+| Botões | Começar curso, Começar missão, Próximo exercício, Próxima missão, Praticar novamente, Ouvir diário de bordo, Voltar ao módulo, Concluir módulo, Ver recompensas do módulo e Rever cerimônia | Declarar um recurso `a11y` com o mesmo texto do botão |
+
+A apresentação do exercício e os atalhos que soletram só usam gravações quando todas as teclas da sequência as têm; se faltar uma, a frase inteira é falada por TTS. Por isso, em A S D F G, a gravação do F toca apenas como eco da tecla digitada.
 
 ## Ajuda, resultado e cerimônia
 
@@ -56,7 +69,7 @@ Ao concluir uma missão aprovada, o engine executa o efeito `lesson.audioGuidanc
 
 `completionEvent` do módulo fornece a cerimônia após aprovação da Prova. Seu evento/recompensas são persistidos de modo idempotente antes da narração inicial. Reabrir uma etapa já concedida não toca novamente por iniciativa do app; **Ouvir cerimônia novamente** é uma reprodução explícita sem novo desbloqueio. Uma interrupção de áudio não cria exercício artificial nem pune a criança.
 
-`postScene.lines` declara, em ordem, as falas e os recursos de decolagem, aliens e fanfarra; as linhas da ilustração fornecem somente as imagens e descrições. Enquanto esses recursos estiverem pendentes, as cinco gravações listadas acima e as falas de fallback ficam disponíveis; não descrever a sequência sonora completa como produzida ou validada.
+`postScene.lines` declara, em ordem, as falas e os recursos de decolagem, aliens e fanfarra; as linhas da ilustração fornecem somente as imagens e descrições. Todos esses recursos têm gravação, mas a sequência completa ainda precisa de validação em dispositivo físico; não a descrever como validada.
 
 ## Cancelamento e lifecycle
 

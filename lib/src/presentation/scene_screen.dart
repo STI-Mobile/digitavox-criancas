@@ -73,7 +73,7 @@ final class _SceneScreenState extends State<SceneScreen> {
   Future<void> _announceContinuationFocus(String label) async {
     await widget.engine.stopNarration();
     if (!mounted) return;
-    await widget.engine.courseAudio.speakText(label);
+    await widget.engine.narrateAccessibilityText(label);
   }
 
   void _continue() {
